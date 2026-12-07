@@ -1,33 +1,35 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="tr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0f1215" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Smart Planter (Akıllı Saksı) — Autonomous Plant Care</title>
+  <meta name="theme-color" content="#F3F2EE" />
+  <title>Akıllı Saksı — Industrial Design 3D Prototype</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <script>
     tailwind.config = {
-      darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'sans-serif'],
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
             mono: ['JetBrains Mono', 'monospace'],
           },
           colors: {
-            matte: '#0f1215',
-            surface: '#171c22',
-            surfaceLight: '#1f262e',
-            copper: '#b87333',
-            copperLight: '#d98a45',
-            emeraldStatus: '#10b981',
-            amberAlert: '#f59e0b',
+            gallery: '#F3F2EE',
+            surface: '#FFFFFF',
+            subtle: '#FAF9F6',
+            hairline: '#E2E0D8',
+            charcoal: '#1C1D21',
+            muted: '#686762',
+            copper: '#B87352',
+            copperLight: '#F4EAE4',
+            forest: '#2D5A3C',
+            forestLight: '#E8F0EB',
           }
         }
       }
@@ -35,497 +37,400 @@
   </script>
   <style>
     body {
-      background-color: #0f1215;
-      color: #f1f5f9;
+      background-color: #F3F2EE;
+      color: #1C1D21;
       -webkit-tap-highlight-color: transparent;
       overflow-x: hidden;
     }
-
-    /* Subtle copper glow & industrial shadows */
-    .copper-border {
-      border-color: rgba(184, 115, 51, 0.35);
+    .studio-shadow {
+      box-shadow: 0 1px 2px rgba(28, 29, 33, 0.04), 0 12px 32px -12px rgba(28, 29, 33, 0.08);
     }
-    .copper-glow {
-      box-shadow: 0 0 24px rgba(184, 115, 51, 0.14);
-    }
-    .oled-glow-green {
-      box-shadow: 0 0 28px rgba(16, 185, 129, 0.35), inset 0 0 14px rgba(16, 185, 129, 0.25);
-    }
-    .oled-glow-amber {
-      box-shadow: 0 0 28px rgba(245, 158, 11, 0.4), inset 0 0 14px rgba(245, 158, 11, 0.25);
-    }
-    .oled-glow-blue {
-      box-shadow: 0 0 28px rgba(56, 189, 248, 0.45), inset 0 0 14px rgba(56, 189, 248, 0.3);
-    }
-
-    /* Raindrop & Watering animations */
-    @keyframes dropFall {
-      0% { transform: translateY(-10px); opacity: 0; }
-      30% { opacity: 1; }
-      100% { transform: translateY(28px); opacity: 0; }
-    }
-    .animate-drop-1 { animation: dropFall 1.1s infinite ease-in; }
-    .animate-drop-2 { animation: dropFall 1.1s infinite ease-in 0.35s; }
-    .animate-drop-3 { animation: dropFall 1.1s infinite ease-in 0.7s; }
-
-    @keyframes scanBeam {
-      0%, 100% { top: 12%; }
-      50% { top: 82%; }
-    }
-    .animate-scan {
-      animation: scanBeam 2s infinite ease-in-out;
-    }
-
-    /* Custom range slider */
     input[type="range"] {
       -webkit-appearance: none;
       background: transparent;
     }
     input[type="range"]::-webkit-slider-runnable-track {
-      height: 6px;
-      background: #27303a;
+      height: 4px;
+      background: #E2E0D8;
       border-radius: 999px;
     }
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
-      height: 20px;
-      width: 20px;
+      height: 16px;
+      width: 16px;
       border-radius: 50%;
-      background: #b87333;
-      border: 2px solid #f8fafc;
-      margin-top: -7px;
+      background: #1C1D21;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+      margin-top: -6px;
       cursor: pointer;
     }
-
-    /* Hide scrollbar for clean mobile tabs */
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    input[type="date"] {
+      color-scheme: light;
+    }
+    .thin-scroll::-webkit-scrollbar { width: 4px; }
+    .thin-scroll::-webkit-scrollbar-track { background: transparent; }
+    .thin-scroll::-webkit-scrollbar-thumb { background: #D4D1C7; border-radius: 999px; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col font-sans antialiased selection:bg-copper selection:text-white">
 
-  <!-- TOP INDUSTRIAL HEADER -->
-  <header class="sticky top-0 z-40 bg-[#0f1215]/95 backdrop-blur-md border-b border-slate-800/80 px-4 py-3">
-    <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
-      <!-- Brand Identity -->
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-surface border copper-border flex items-center justify-center relative overflow-hidden">
-          <div class="absolute bottom-0 inset-x-0 h-1 bg-copper"></div>
-          <svg class="w-5 h-5 text-emeraldStatus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21v-8m0 0c-3.5 0-6-2.5-6-6 3.5 0 6 2.5 6 6zm0 0c3.5 0 6-2.5 6-6-3.5 0-6 2.5-6 6z" />
+  <!-- TOP ARCHITECTURAL STUDIO HEADER -->
+  <header class="sticky top-0 z-40 bg-gallery/90 backdrop-blur-md border-b border-hairline px-4 sm:px-6 py-3">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <!-- Industrial Brand Mark -->
+      <div class="flex items-center gap-3.5">
+        <div class="w-9 h-9 rounded-lg bg-charcoal flex items-center justify-center relative overflow-hidden">
+          <div class="absolute bottom-1.5 inset-x-0 h-[2px] bg-copper"></div>
+          <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 20v-7m0 0c-3.2 0-5.5-2.2-5.5-5.5 3.2 0 5.5 2.2 5.5 5.5zm0 0c3.2 0 5.5-2.2 5.5-5.5-3.2 0-5.5 2.2-5.5 5.5z" />
           </svg>
         </div>
         <div>
-          <div class="flex items-center gap-2">
-            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white" data-i18n="appTitle">Smart Planter</h1>
-            <span class="hidden sm:inline-block text-[11px] font-mono uppercase px-2 py-0.5 rounded-full bg-copper/15 text-copperLight border border-copper/30" data-i18n="badgeSub">Autonomous Twin</span>
+          <div class="flex items-center gap-2.5">
+            <h1 class="text-sm sm:text-base font-semibold tracking-tight text-charcoal" data-i18n="brandTitle">AKILLI SAKSI</h1>
+            <span class="hidden sm:inline-block text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-surface border border-hairline text-muted" data-i18n="specTag">REV 2.4 • INDUSTRIAL PROTOTYPE</span>
           </div>
-          <p class="text-xs text-slate-400" data-i18n="appTagline">Nature-Powered Plant Care Ecosystem</p>
+          <p class="text-xs text-muted" data-i18n="brandSub">Doğadan Beslenen Otonom Bitki Bakım Sistemi</p>
         </div>
       </div>
 
-      <!-- Right Controls: Wi-Fi Status + EN/TR Toggle -->
-      <div class="flex items-center gap-2 sm:gap-3">
-        <!-- Microcontroller Wi-Fi Pill -->
-        <button id="headerWifiBadge" onclick="toggleOfflineMode()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-surface border border-slate-800 text-xs font-medium transition active:scale-95" title="Toggle Wi-Fi / Local Autonomy">
-          <span id="wifiDot" class="w-2 h-2 rounded-full bg-emeraldStatus animate-pulse"></span>
-          <span id="wifiLabel" class="text-slate-300 hidden sm:inline">Wi-Fi Online</span>
-          <span class="sm:hidden text-slate-300 font-mono text-[11px]" id="wifiShort">ONLINE</span>
+      <!-- Studio Actions -->
+      <div class="flex items-center gap-2.5">
+        <!-- 30s Storyboard Guided Sequence -->
+        <button id="btnStoryboard" onclick="toggleStoryboard()" class="px-3.5 py-2 rounded-lg bg-charcoal hover:bg-neutral-800 text-white text-xs font-medium flex items-center gap-2 transition active:scale-[0.98]">
+          <svg id="storyIconPlay" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <polygon points="6 4 20 12 6 20 6 4" />
+          </svg>
+          <span id="btnStoryboardText" data-i18n="btnDemo">30sn Tanıtım Akışı</span>
         </button>
 
-        <!-- Instant EN / TR Switcher -->
-        <div class="flex items-center bg-surface border border-slate-800 rounded-xl p-1">
-          <button id="btnLangEN" onclick="setLanguage('en')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition bg-copper text-white">EN</button>
-          <button id="btnLangTR" onclick="setLanguage('tr')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white">TR</button>
+        <!-- TR / EN Language Switcher -->
+        <div class="flex items-center bg-surface border border-hairline rounded-lg p-0.5">
+          <button id="langBtnTR" onclick="setLanguage('tr')" class="px-2.5 py-1 rounded-md text-xs font-mono font-semibold bg-charcoal text-white transition">TR</button>
+          <button id="langBtnEN" onclick="setLanguage('en')" class="px-2.5 py-1 rounded-md text-xs font-mono font-semibold text-muted hover:text-charcoal transition">EN</button>
         </div>
       </div>
     </div>
 
-    <!-- Mobile View Switcher (Visible below lg breakpoint) -->
-    <div class="lg:hidden max-w-7xl mx-auto mt-3 grid grid-cols-2 gap-2 bg-surface p-1 rounded-xl border border-slate-800">
-      <button id="mobileTabTwin" onclick="switchMobileView('twin')" class="py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 bg-surfaceLight text-white border border-copper/40 shadow-sm transition">
-        <span class="w-2 h-2 rounded-full bg-copper"></span>
-        <span data-i18n="tabHardware">Hardware Twin</span>
-      </button>
-      <button id="mobileTabApp" onclick="switchMobileView('app')" class="py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 text-slate-400 hover:text-white transition">
-        <span class="w-2 h-2 rounded-full bg-emeraldStatus"></span>
-        <span data-i18n="tabCompanion">Companion App</span>
-      </button>
+    <!-- Mobile Switcher (Hidden on lg+) -->
+    <div class="lg:hidden max-w-7xl mx-auto mt-3 grid grid-cols-2 gap-1.5 bg-surface p-1 rounded-lg border border-hairline">
+      <button id="mobTab3D" onclick="switchMobileTab('3d')" class="py-1.5 px-3 rounded-md text-xs font-medium bg-charcoal text-white transition" data-i18n="mob3D">3B Donanım Stüdyosu</button>
+      <button id="mobTabApp" onclick="switchMobileTab('app')" class="py-1.5 px-3 rounded-md text-xs font-medium text-muted hover:text-charcoal transition" data-i18n="mobApp">Smart Planter OS</button>
     </div>
   </header>
 
-  <!-- TOAST NOTIFICATION BANNER -->
-  <div id="toastBanner" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none opacity-0 translate-y-4 transition-all duration-300">
-    <div class="bg-surfaceLight/95 backdrop-blur-md border copper-border rounded-2xl px-4 py-3 shadow-2xl flex items-center gap-3">
-      <div id="toastIcon" class="w-8 h-8 rounded-xl bg-emeraldStatus/20 text-emeraldStatus flex items-center justify-center shrink-0 font-bold">✓</div>
-      <div class="text-xs sm:text-sm text-slate-100 font-medium" id="toastMessage">System calibrated.</div>
+  <!-- SUBTLE ARCHITECTURAL STATUS NOTIFICATION -->
+  <div id="statusToast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
+    <div class="bg-charcoal text-white rounded-xl px-4 py-3 shadow-xl border border-neutral-700 flex items-center gap-3">
+      <span class="w-2 h-2 rounded-full bg-copper shrink-0"></span>
+      <p id="statusToastText" class="text-xs font-medium tracking-tight">Sistem kalibre edildi.</p>
     </div>
   </div>
 
-  <!-- MAIN SYNCHRONIZED WORKSPACE -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+  <!-- MAIN WORKSPACE GRID -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-    <!-- =====================================================================
-         LEFT PANEL (5 COLS): INTERACTIVE SMART PLANTER HARDWARE DIGITAL TWIN
-    ====================================================================== -->
-    <section id="panelTwin" class="lg:col-span-5 bg-surface border border-slate-800/90 rounded-3xl p-5 shadow-xl copper-glow flex flex-col justify-between">
-      <!-- Hardware Header -->
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3.5">
+    <!-- =========================================================================
+         LEFT STAGE (7 COLS): THREE.JS 3D HARDWARE STUDIO
+    ========================================================================== -->
+    <section id="stage3D" class="lg:col-span-7 bg-surface border border-hairline rounded-2xl p-4 sm:p-5 studio-shadow flex flex-col">
+      
+      <!-- Top Viewport Header -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-hairline">
         <div>
-          <span class="text-[11px] font-mono uppercase tracking-wider text-copperLight" data-i18n="hwKicker">Industrial Digital Twin</span>
-          <h2 class="text-base sm:text-lg font-bold text-white" data-i18n="hwTitle">Monolithic Smart Planter</h2>
+          <span class="text-[10px] font-mono uppercase tracking-widest text-muted" data-i18n="cadLabel">3B FİZİKSEL PROTOTİP • 360° İNCELEME</span>
+          <h2 class="text-sm font-semibold text-charcoal mt-0.5" data-i18n="cadTitle">Monolitik Mat Gövde &amp; Otonom Rezervuar</h2>
         </div>
+
         <div class="flex items-center gap-2">
-          <span id="sunNightBadge" class="text-xs font-mono px-2.5 py-1 rounded-xl bg-amberAlert/15 text-amberAlert border border-amberAlert/30 flex items-center gap-1">
-            ☀ <span data-i18n="dayMode">Daylight</span>
-          </span>
-        </div>
-      </div>
-
-      <!-- Offline Autonomy Callout (Visible when Wi-Fi Offline Test is toggled) -->
-      <div id="offlineBanner" class="hidden mt-3 bg-amberAlert/10 border border-amberAlert/40 rounded-2xl p-3 text-xs text-amber-200 flex items-start gap-2.5">
-        <span class="text-base leading-none">⚡</span>
-        <div>
-          <strong class="block font-semibold text-amberAlert" data-i18n="offlineTitle">Wi-Fi Disconnected — Local MCU Active</strong>
-          <span data-i18n="offlineDesc">Soil moisture sensing &amp; autonomous micro-pump run locally on the planter's chip without internet.</span>
-        </div>
-      </div>
-
-      <!-- VISUAL HARDWARE RENDERING (SVG + LIVE OLED SCREEN) -->
-      <div class="relative my-5 flex flex-col items-center justify-center py-4 bg-[#0b0e11] rounded-2xl border border-slate-800/90 overflow-hidden">
-        <!-- Ambient Weather Overlay (Rain or Sun) -->
-        <div id="rainOverlay" class="hidden absolute inset-0 pointer-events-none z-20">
-          <div class="w-full h-full flex justify-around opacity-75">
-            <span class="w-0.5 h-4 bg-sky-400 rounded-full animate-drop-1 mt-2"></span>
-            <span class="w-0.5 h-5 bg-sky-300 rounded-full animate-drop-2 mt-4"></span>
-            <span class="w-0.5 h-4 bg-sky-400 rounded-full animate-drop-3 mt-1"></span>
-            <span class="w-0.5 h-5 bg-sky-300 rounded-full animate-drop-1 mt-5"></span>
-            <span class="w-0.5 h-4 bg-sky-400 rounded-full animate-drop-2 mt-2"></span>
-            <span class="w-0.5 h-5 bg-sky-300 rounded-full animate-drop-3 mt-3"></span>
-          </div>
-        </div>
-
-        <!-- Top Callout Labels -->
-        <div class="w-full px-4 flex justify-between text-[10px] font-mono text-slate-400 mb-1 z-10">
-          <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span> <span data-i18n="labelRainRim">Rainwater Rim</span></span>
-          <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-amberAlert"></span> <span data-i18n="labelSolarStrip">Solar Strip</span></span>
-        </div>
-
-        <!-- Plant Illustration Above Pot -->
-        <div id="plantGraphicContainer" class="relative z-10 -mb-3 transition-transform duration-500">
-          <!-- Dynamic SVG Plant renders here based on active pot -->
-        </div>
-
-        <!-- Monolithic Matte Dark Planter Body -->
-        <div class="relative w-64 sm:w-72 h-64 rounded-b-[2.5rem] rounded-t-2xl bg-gradient-to-b from-[#232931] via-[#171b20] to-[#101317] border border-slate-700/70 shadow-2xl flex flex-col items-center justify-between p-4 z-10">
-          
-          <!-- Top Rainwater Harvesting Rim & Photovoltaic Solar Strip -->
-          <div class="w-full flex flex-col gap-1.5">
-            <!-- Rainwater collection channel -->
-            <div class="w-full h-2.5 rounded-full bg-[#0c0f12] border border-slate-700/80 flex items-center justify-between px-2">
-              <span class="w-1.5 h-1 rounded-full bg-sky-400/70"></span>
-              <span class="text-[8px] font-mono tracking-widest text-slate-500 uppercase">H2O HARVEST RIM</span>
-              <span class="w-1.5 h-1 rounded-full bg-sky-400/70"></span>
-            </div>
-            <!-- Embedded Solar Strip -->
-            <div id="solarStripVisual" class="w-4/5 mx-auto h-2 rounded-sm bg-gradient-to-r from-amber-600/80 via-yellow-500/90 to-amber-600/80 border border-amber-400/40 shadow-sm transition-opacity duration-500" title="Embedded Photovoltaic Solar Strip"></div>
-          </div>
-
-          <!-- Internal Watering Droplets Animation (Active when pumping) -->
-          <div id="pumpDroplets" class="hidden absolute top-7 inset-x-0 flex justify-center gap-4 pointer-events-none">
-            <span class="w-1.5 h-2.5 rounded-full bg-sky-400 animate-drop-1"></span>
-            <span class="w-1.5 h-2.5 rounded-full bg-sky-300 animate-drop-2"></span>
-            <span class="w-1.5 h-2.5 rounded-full bg-sky-400 animate-drop-3"></span>
-          </div>
-
-          <!-- CENTRAL ROUND NUMERIC OLED STATUS SCREEN -->
-          <div id="oledScreen" class="w-32 h-32 rounded-full bg-[#07090b] border-[3px] border-emeraldStatus oled-glow-green flex flex-col items-center justify-center text-center p-2 transition-all duration-300 my-auto">
-            <span id="oledStatusTag" class="text-[10px] font-mono uppercase tracking-wider text-emeraldStatus font-bold">OPTIMAL</span>
-            <div id="oledMainValue" class="text-2xl font-mono font-extrabold text-white tracking-tight mt-0.5">72%</div>
-            <span id="oledSubLabel" class="text-[10px] text-slate-400 mt-0.5" data-i18n="oledMoisture">Soil Moisture</span>
-          </div>
-
-          <!-- VERTICAL SIDE WATER-LEVEL GAUGE WINDOW (Right Edge) -->
-          <div class="absolute right-3.5 top-14 bottom-12 w-3.5 rounded-full bg-[#090c0e] border border-slate-700 p-0.5 flex flex-col justify-end overflow-hidden" title="Side Reservoir Gauge">
-            <div id="sideWaterGaugeFill" class="w-full rounded-full bg-gradient-to-t from-sky-600 to-sky-400 transition-all duration-500" style="height: 78%;"></div>
-          </div>
-          <span class="absolute right-2 top-10 text-[8px] font-mono text-sky-400">H2O</span>
-
-          <!-- THIN COPPER WATERLINE RING & HIDDEN RESERVOIR -->
-          <div class="w-full pt-2">
-            <div class="w-full h-[3px] bg-gradient-to-r from-copper/40 via-copperLight to-copper/40 rounded-full shadow-[0_0_8px_rgba(184,115,51,0.7)]"></div>
-            <div class="flex items-center justify-between text-[10px] font-mono text-slate-400 mt-1.5 px-1">
-              <span data-i18n="reservoirLabel">Reservoir</span>
-              <span id="hwReservoirText" class="text-sky-400 font-bold">78% (1.4L)</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Hardware Architecture Footnotes -->
-        <div class="mt-3 px-4 w-full flex items-center justify-between text-[11px] text-slate-400">
-          <span class="flex items-center gap-1.5">
-            <span class="w-2.5 h-0.5 bg-copper"></span>
-            <span data-i18n="copperNote">Copper Waterline Trim</span>
-          </span>
-          <span id="overflowIndicator" class="text-emeraldStatus font-mono text-[10px]" data-i18n="overflowSafe">Overflow Guard: Ready</span>
-        </div>
-      </div>
-
-      <!-- INTERACTIVE ENVIRONMENT SIMULATOR CONTROLS -->
-      <div>
-        <div class="flex items-center justify-between mb-2.5">
-          <span class="text-xs font-bold uppercase tracking-wider text-slate-300" data-i18n="simControlsTitle">Environment Simulator</span>
-          <span class="text-[11px] text-slate-400" data-i18n="simHint">Test autonomous responses</span>
-        </div>
-
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-          <!-- Fast-Forward Dryness -->
-          <button onclick="simulateDryness()" class="p-2.5 rounded-xl bg-surfaceLight hover:bg-slate-800 border border-slate-700/80 hover:border-amberAlert/60 text-left transition active:scale-95 flex flex-col justify-between gap-1">
-            <span class="text-amberAlert text-sm">🔥</span>
-            <span class="text-xs font-semibold text-white leading-tight" data-i18n="btnDryness">Fast-Forward Dryness</span>
+          <!-- Camera Reset -->
+          <button onclick="resetCameraView()" class="px-2.5 py-1.5 rounded-lg bg-subtle hover:bg-gallery border border-hairline text-xs font-medium text-charcoal flex items-center gap-1.5 transition" title="Reset Camera">
+            <svg class="w-3.5 h-3.5 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h5M20 20v-5h-5M4 9a9 9 0 0114.6-3.4L20 7M20 15a9 9 0 01-14.6 3.4L4 17" />
+            </svg>
+            <span class="hidden sm:inline" data-i18n="btnResetCam">Açı Sıfırla</span>
           </button>
 
+          <!-- Cutaway View Toggle -->
+          <button id="btnCutaway" onclick="toggleCutaway()" class="px-3 py-1.5 rounded-lg bg-subtle hover:bg-gallery border border-hairline text-xs font-medium text-charcoal flex items-center gap-1.5 transition">
+            <svg class="w-3.5 h-3.5 text-copper" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <line x1="12" y1="3" x2="12" y2="21" />
+            </svg>
+            <span data-i18n="btnCutaway">Kesit Görünümü</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- THREE.JS 3D CANVAS CONTAINER -->
+      <div id="threeContainer" class="relative w-full my-4 rounded-xl overflow-hidden border border-hairline bg-[#EAE8E1] select-none cursor-grab active:cursor-grabbing" style="aspect-ratio: 4 / 3.65; max-height: 500px;">
+        <!-- Top-Left Technical Callout Pills -->
+        <div class="absolute top-3 left-3 z-10 flex flex-col gap-1.5 pointer-events-none">
+          <div class="bg-surface/90 backdrop-blur-sm border border-hairline rounded-md px-2.5 py-1 text-[11px] font-mono text-charcoal flex items-center gap-2">
+            <span id="hwStateIndicator" class="w-2 h-2 rounded-full bg-forest"></span>
+            <span id="hwStateText">OTONOM DENGE</span>
+          </div>
+          <div id="cutawayLegend" class="hidden bg-surface/95 backdrop-blur-sm border border-hairline rounded-md p-2.5 text-[10px] font-mono text-charcoal space-y-1 shadow-sm">
+            <div class="font-semibold text-copper uppercase" data-i18n="legendTitle">İÇ MİMARİ BİLEŞENLER</div>
+            <div data-i18n="leg1">01. Üst Yağmur Toplama Kanalı</div>
+            <div data-i18n="leg2">02. Kapasitif Nem &amp; NPK Probu</div>
+            <div data-i18n="leg3">03. Alt Su Haznesi &amp; Mikro Pompa</div>
+            <div data-i18n="leg4">04. Güvenli Taşma Tahliye Borusu</div>
+          </div>
+        </div>
+
+        <!-- Bottom-Right Orbit Hint -->
+        <div class="absolute bottom-3 right-3 z-10 bg-surface/85 backdrop-blur-sm border border-hairline rounded-md px-2.5 py-1 text-[10px] font-mono text-muted pointer-events-none" data-i18n="orbitHint">
+          Sürükle: 360° Döndür • Kaydır: Yakınlaş
+        </div>
+
+        <!-- Guided 30s Storyboard Subtitle Overlay -->
+        <div id="storyOverlay" class="hidden absolute inset-x-3 bottom-3 z-20 bg-surface/95 backdrop-blur-md border border-hairline rounded-xl p-3.5 shadow-lg">
+          <div class="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-copper mb-1">
+            <span id="storySceneLabel">SAHNE 01 / 06</span>
+            <span id="storyClock">00:00 / 00:30</span>
+          </div>
+          <p id="storySubtitle" class="text-xs sm:text-sm font-medium text-charcoal leading-snug">
+            Sabah gün ışığı mat koyu gövdeyi aydınlatır. OLED ekranda yeşil ışıkla %72 nem değeri görünür.
+          </p>
+          <div class="w-full h-1 bg-gallery rounded-full overflow-hidden mt-2.5">
+            <div id="storyBar" class="h-full bg-charcoal transition-all duration-200" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STUDIO SIMULATION CONTROL BAR -->
+      <div class="pt-1 space-y-3">
+        <!-- Sunlight Intensity Slider -->
+        <div class="bg-subtle border border-hairline rounded-xl px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2 shrink-0">
+            <svg class="w-4 h-4 text-copper" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <circle cx="12" cy="12" r="4" />
+              <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
+            </svg>
+            <span class="text-xs font-medium text-charcoal" data-i18n="lblSunlight">Güneş Işığı &amp; Solar Şerit</span>
+          </div>
+
+          <div class="flex-1 flex items-center gap-3">
+            <input type="range" id="sunSlider" min="0" max="100" value="75" oninput="updateSunlight(this.value)" class="w-full" />
+            <span id="solarWattDisplay" class="text-xs font-mono font-semibold text-charcoal w-24 text-right shrink-0">75% • 1.8W</span>
+          </div>
+        </div>
+
+        <!-- Action Buttons Row -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
           <!-- Simulate Rain -->
-          <button onclick="simulateRain()" class="p-2.5 rounded-xl bg-surfaceLight hover:bg-slate-800 border border-slate-700/80 hover:border-sky-400/60 text-left transition active:scale-95 flex flex-col justify-between gap-1">
-            <span class="text-sky-400 text-sm">🌧️</span>
-            <span class="text-xs font-semibold text-white leading-tight" data-i18n="btnRain">Simulate Rain</span>
+          <button onclick="triggerRainSimulation()" class="p-2.5 rounded-xl bg-subtle hover:bg-gallery border border-hairline text-left transition active:scale-[0.98] flex items-center gap-2.5">
+            <svg class="w-4 h-4 text-charcoal shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20 16.2A4.5 4.5 0 0017.5 8h-1.8A7 7 0 104 14.9M8 19v2m4-4v4m4-2v2" />
+            </svg>
+            <span class="text-xs font-medium text-charcoal leading-tight" data-i18n="btnRain">Yağmur Simülasyonu</span>
           </button>
 
-          <!-- Manual Top-Fill -->
-          <button onclick="manualTopFill()" class="p-2.5 rounded-xl bg-surfaceLight hover:bg-slate-800 border border-slate-700/80 hover:border-emeraldStatus/60 text-left transition active:scale-95 flex flex-col justify-between gap-1">
-            <span class="text-emeraldStatus text-sm">🫗</span>
-            <span class="text-xs font-semibold text-white leading-tight" data-i18n="btnManualFill">Manual Top-Fill</span>
+          <!-- Dryness Cycle -->
+          <button onclick="triggerDrynessCycle()" class="p-2.5 rounded-xl bg-subtle hover:bg-gallery border border-hairline text-left transition active:scale-[0.98] flex items-center gap-2.5">
+            <svg class="w-4 h-4 text-copper shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m0 0l-4-4m4 4l4-4M4 7h4m8 0h4" />
+            </svg>
+            <span class="text-xs font-medium text-charcoal leading-tight" data-i18n="btnDryness">Kuruluk Testi</span>
           </button>
 
-          <!-- Toggle Sun/Night -->
-          <button onclick="toggleSunNight()" class="p-2.5 rounded-xl bg-surfaceLight hover:bg-slate-800 border border-slate-700/80 hover:border-amberAlert/60 text-left transition active:scale-95 flex flex-col justify-between gap-1">
-            <span id="sunBtnIcon" class="text-amberAlert text-sm">☀️</span>
-            <span class="text-xs font-semibold text-white leading-tight" data-i18n="btnSunNight">Toggle Sun / Night</span>
-          </button>
-
-          <!-- Wi-Fi Offline Test -->
-          <button onclick="toggleOfflineMode()" class="col-span-2 sm:col-span-2 p-2.5 rounded-xl bg-surfaceLight hover:bg-slate-800 border copper-border text-left transition active:scale-95 flex items-center justify-between">
-            <div>
-              <span class="text-xs font-semibold text-white block" data-i18n="btnOfflineTest">Wi-Fi Offline Autonomy Test</span>
-              <span class="text-[10px] text-slate-400" data-i18n="btnOfflineSub">Verify local MCU watering without internet</span>
-            </div>
-            <span id="offlineBtnPill" class="text-[10px] font-mono px-2 py-1 rounded-lg bg-emeraldStatus/15 text-emeraldStatus border border-emeraldStatus/30">ONLINE</span>
+          <!-- Manual Reservoir Refill -->
+          <button onclick="manualTopFill()" class="col-span-2 sm:col-span-1 p-2.5 rounded-xl bg-subtle hover:bg-gallery border border-hairline text-left transition active:scale-[0.98] flex items-center gap-2.5">
+            <svg class="w-4 h-4 text-forest shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5c-3.5 4.2-6 7.3-6 10.5a6 6 0 0012 0c0-3.2-2.5-6.3-6-10.5z" />
+            </svg>
+            <span class="text-xs font-medium text-charcoal leading-tight" data-i18n="btnManualFill">Üstten Su Doldur</span>
           </button>
         </div>
       </div>
     </section>
 
-    <!-- =====================================================================
-         RIGHT PANEL (7 COLS): DARK-MODE MOBILE COMPANION APP (PWA / APK)
-    ====================================================================== -->
-    <section id="panelApp" class="hidden lg:flex lg:col-span-7 flex-col gap-5">
-      
-      <!-- 1. MULTI-POT SELECTOR & PLANT GUIDE HEADER -->
-      <div class="bg-surface border border-slate-800/90 rounded-3xl p-5 shadow-xl">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+    <!-- =========================================================================
+         RIGHT PANEL (5 COLS): SYNCHRONIZED COMPANION MOBILE APP ("Smart Planter OS")
+    ========================================================================== -->
+    <section id="panelApp" class="hidden lg:flex lg:col-span-5 flex-col gap-4">
+
+      <!-- 1. DEVICE & ROOM SWITCHER + 6-SENSOR TELEMETRY GRID -->
+      <div class="bg-surface border border-hairline rounded-2xl p-4 sm:p-5 studio-shadow">
+        <div class="flex items-center justify-between mb-3">
           <div>
-            <span class="text-[11px] font-mono uppercase tracking-wider text-emeraldStatus" data-i18n="appKicker">Companion Mobile App</span>
-            <h2 class="text-base sm:text-lg font-bold text-white" data-i18n="appHeader">My Smart Pots</h2>
+            <span class="text-[10px] font-mono uppercase tracking-widest text-muted">SMART PLANTER OS • v2.4</span>
+            <h2 class="text-sm font-semibold text-charcoal mt-0.5" data-i18n="appSubhead">Bağlı Saksı &amp; Bitki Profili</h2>
           </div>
-          <button onclick="openPlantGuideModal()" class="px-3 py-2 rounded-xl bg-copper/20 hover:bg-copper/30 border border-copper/50 text-copperLight text-xs font-semibold flex items-center gap-1.5 transition active:scale-95">
-            <span>🌿</span>
-            <span data-i18n="btnPlantGuide">Plant Guide &amp; Calibration</span>
+          <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-forestLight text-forest font-medium" data-i18n="syncBadge">SENKRONİZE</span>
+        </div>
+
+        <!-- 4 Room/Pot Selector Pills -->
+        <div class="grid grid-cols-2 gap-2 mb-4">
+          <button id="potBtn-basil" onclick="selectPot('basil')" class="p-2.5 rounded-xl border border-charcoal bg-subtle text-left transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-charcoal" data-i18n="potBasil">Mutfak — Fesleğen</span>
+              <span id="potBadge-basil" class="text-[11px] font-mono font-semibold text-forest">72%</span>
+            </div>
+            <span class="text-[10px] font-mono text-muted block mt-0.5" data-i18n="rangeBasil">Hedef Nem: 45–75%</span>
+          </button>
+
+          <button id="potBtn-orchid" onclick="selectPot('orchid')" class="p-2.5 rounded-xl border border-hairline bg-surface hover:bg-subtle text-left transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-charcoal" data-i18n="potOrchid">Salon — Orkide</span>
+              <span id="potBadge-orchid" class="text-[11px] font-mono font-semibold text-forest">55%</span>
+            </div>
+            <span class="text-[10px] font-mono text-muted block mt-0.5" data-i18n="rangeOrchid">Hedef Nem: 35–58%</span>
+          </button>
+
+          <button id="potBtn-monstera" onclick="selectPot('monstera')" class="p-2.5 rounded-xl border border-hairline bg-surface hover:bg-subtle text-left transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-charcoal" data-i18n="potMonstera">Ofis — Monstera</span>
+              <span id="potBadge-monstera" class="text-[11px] font-mono font-semibold text-forest">64%</span>
+            </div>
+            <span class="text-[10px] font-mono text-muted block mt-0.5" data-i18n="rangeMonstera">Hedef Nem: 40–68%</span>
+          </button>
+
+          <button id="potBtn-cactus" onclick="selectPot('cactus')" class="p-2.5 rounded-xl border border-hairline bg-surface hover:bg-subtle text-left transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-charcoal" data-i18n="potCactus">Balkon — Kaktüs</span>
+              <span id="potBadge-cactus" class="text-[11px] font-mono font-semibold text-forest">24%</span>
+            </div>
+            <span class="text-[10px] font-mono text-muted block mt-0.5" data-i18n="rangeCactus">Hedef Nem: 12–28%</span>
           </button>
         </div>
 
-        <!-- Multi-Pot Tabs -->
-        <div class="grid grid-cols-3 gap-2.5">
-          <button id="potTab-basil" onclick="selectPot('basil')" class="p-3 rounded-2xl border text-left transition active:scale-95 bg-surfaceLight border-copper shadow-md">
-            <div class="flex items-center justify-between mb-1">
-              <span class="text-lg">🌱</span>
-              <span id="tabMoisture-basil" class="text-xs font-mono font-bold text-emeraldStatus">72%</span>
-            </div>
-            <div class="text-xs sm:text-sm font-bold text-white truncate" data-i18n="potBasilName">Kitchen Basil</div>
-            <div class="text-[10px] text-slate-400 truncate" data-i18n="potBasilRange">Target: 60–75%</div>
-          </button>
-
-          <button id="potTab-orchid" onclick="selectPot('orchid')" class="p-3 rounded-2xl border border-slate-800 bg-[#12161b] hover:bg-surfaceLight text-left transition active:scale-95">
-            <div class="flex items-center justify-between mb-1">
-              <span class="text-lg">🌸</span>
-              <span id="tabMoisture-orchid" class="text-xs font-mono font-bold text-emeraldStatus">54%</span>
-            </div>
-            <div class="text-xs sm:text-sm font-bold text-white truncate" data-i18n="potOrchidName">Living Room Orchid</div>
-            <div class="text-[10px] text-slate-400 truncate" data-i18n="potOrchidRange">Target: 45–60%</div>
-          </button>
-
-          <button id="potTab-cactus" onclick="selectPot('cactus')" class="p-3 rounded-2xl border border-slate-800 bg-[#12161b] hover:bg-surfaceLight text-left transition active:scale-95">
-            <div class="flex items-center justify-between mb-1">
-              <span class="text-lg">🌵</span>
-              <span id="tabMoisture-cactus" class="text-xs font-mono font-bold text-emeraldStatus">26%</span>
-            </div>
-            <div class="text-xs sm:text-sm font-bold text-white truncate" data-i18n="potCactusName">Desk Cactus</div>
-            <div class="text-[10px] text-slate-400 truncate" data-i18n="potCactusRange">Target: 15–30%</div>
-          </button>
-        </div>
-
-        <!-- LIVE SENSOR TELEMETRY GRID (5 SENSORS) -->
-        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 mt-4">
-          <!-- Soil Moisture -->
-          <div class="bg-[#111519] border border-slate-800 rounded-2xl p-3">
-            <span class="text-[11px] text-slate-400 block" data-i18n="sensorMoisture">Soil Moisture</span>
-            <span id="dashMoisture" class="text-lg font-mono font-bold text-emeraldStatus mt-0.5 block">72%</span>
-            <span id="dashMoistureStatus" class="text-[10px] text-slate-400" data-i18n="statusIdeal">Ideal Level</span>
+        <!-- 6-Card Sensor Telemetry Grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <!-- 1. Soil Moisture -->
+          <div class="bg-subtle border border-hairline rounded-xl p-2.5">
+            <span class="text-[10px] text-muted block" data-i18n="sMoisture">Toprak Nemi</span>
+            <span id="valMoisture" class="text-base font-mono font-bold text-charcoal mt-0.5 block">72%</span>
           </div>
 
-          <!-- Reservoir Level -->
-          <div class="bg-[#111519] border border-slate-800 rounded-2xl p-3">
-            <span class="text-[11px] text-slate-400 block" data-i18n="sensorReservoir">Reservoir</span>
-            <span id="dashReservoir" class="text-lg font-mono font-bold text-sky-400 mt-0.5 block">78%</span>
-            <span class="text-[10px] text-slate-400" data-i18n="statusRainHarvest">Rain + Manual</span>
+          <!-- 2. Reservoir Water Level -->
+          <div class="bg-subtle border border-hairline rounded-xl p-2.5">
+            <span class="text-[10px] text-muted block" data-i18n="sReservoir">Hazne Seviyesi</span>
+            <span id="valReservoir" class="text-base font-mono font-bold text-charcoal mt-0.5 block">78%</span>
           </div>
 
-          <!-- Sunlight Exposure -->
-          <div class="bg-[#111519] border border-slate-800 rounded-2xl p-3">
-            <span class="text-[11px] text-slate-400 block" data-i18n="sensorLight">Sunlight</span>
-            <span id="dashLight" class="text-lg font-mono font-bold text-amberAlert mt-0.5 block">6.4h</span>
-            <span id="dashLightSub" class="text-[10px] text-slate-400" data-i18n="statusLightGood">Optimal UV</span>
+          <!-- 3. Daily Light -->
+          <div class="bg-subtle border border-hairline rounded-xl p-2.5">
+            <span class="text-[10px] text-muted block" data-i18n="sLight">Günlük Işık</span>
+            <span id="valLight" class="text-base font-mono font-bold text-charcoal mt-0.5 block">6.4s • 14k lx</span>
           </div>
 
-          <!-- Soil Nutrients -->
-          <div class="bg-[#111519] border border-slate-800 rounded-2xl p-3">
-            <span class="text-[11px] text-slate-400 block" data-i18n="sensorNutrients">Nutrients</span>
-            <span id="dashNutrients" class="text-lg font-mono font-bold text-emeraldStatus mt-0.5 block">84%</span>
-            <span id="dashNutrientSub" class="text-[10px] text-slate-400" data-i18n="statusNpkGood">NPK Balanced</span>
+          <!-- 4. Nutrients / NPK -->
+          <div class="bg-subtle border border-hairline rounded-xl p-2.5">
+            <span class="text-[10px] text-muted block" data-i18n="sNutrients">Besin / NPK</span>
+            <span id="valNutrients" class="text-base font-mono font-bold text-charcoal mt-0.5 block">88%</span>
           </div>
 
-          <!-- Solar Battery -->
-          <div class="col-span-2 sm:col-span-1 bg-[#111519] border border-slate-800 rounded-2xl p-3">
-            <span class="text-[11px] text-slate-400 block" data-i18n="sensorBattery">Solar Battery</span>
-            <span id="dashBattery" class="text-lg font-mono font-bold text-emeraldStatus mt-0.5 block">91%</span>
-            <span id="dashBatterySub" class="text-[10px] text-emeraldStatus" data-i18n="statusCharging">Charging</span>
-          </div>
-        </div>
-
-        <!-- ONE-TAP REMOTE WATERING CTA -->
-        <div class="mt-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-          <button id="btnWaterNow" onclick="triggerRemoteWatering()" class="flex-1 py-3.5 px-5 rounded-2xl bg-gradient-to-r from-emeraldStatus to-emerald-600 hover:from-emerald-400 hover:to-emeraldStatus text-slate-950 font-bold text-sm shadow-lg shadow-emerald-950/50 flex items-center justify-center gap-2 transition active:scale-[0.98]">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3.75c-3.75 4.5-6.75 7.875-6.75 11.25a6.75 6.75 0 0013.5 0c0-3.375-3-6.75-6.75-11.25z" />
-            </svg>
-            <span id="btnWaterNowText" data-i18n="btnWaterNow">Water Now — Trigger Micro-Pump</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- 2. VACATION MODE & LEAF HEALTH CAMERA (2-COLUMN GRID) -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-        
-        <!-- VACATION MODE / TATİL MODU -->
-        <div class="bg-surface border border-slate-800/90 rounded-3xl p-5 shadow-xl flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <div class="flex items-center gap-2">
-                <span class="text-lg">✈️</span>
-                <h3 class="text-sm sm:text-base font-bold text-white" data-i18n="vacationTitle">Smart Vacation Mode</h3>
-              </div>
-              <label class="relative inline-flex items-center cursor-pointer">
-                <input type="checkbox" id="vacationToggle" class="sr-only peer" checked onchange="updateVacationCalculation()" />
-                <div class="w-10 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-copper"></div>
-              </label>
-            </div>
-            <p class="text-xs text-slate-400 mb-4" data-i18n="vacationDesc">Set your departure &amp; return window. The planter rations reservoir water automatically.</p>
-
-            <!-- Trip Duration Slider -->
-            <div class="bg-[#111519] border border-slate-800 rounded-2xl p-3.5 mb-3">
-              <div class="flex justify-between items-center text-xs mb-2">
-                <span class="text-slate-400" data-i18n="tripDurationLabel">Trip Duration</span>
-                <span class="font-mono font-bold text-copperLight"><span id="vacationDaysVal">14</span> <span data-i18n="daysUnit">Days</span></span>
-              </div>
-              <input type="range" id="vacationDaysSlider" min="3" max="30" value="14" oninput="updateVacationCalculation()" class="w-full" />
-              <div class="flex justify-between text-[10px] font-mono text-slate-500 mt-1">
-                <span>3d</span>
-                <span>14d</span>
-                <span>30d</span>
-              </div>
-            </div>
+          <!-- 5. Solar Battery -->
+          <div class="bg-subtle border border-hairline rounded-xl p-2.5">
+            <span class="text-[10px] text-muted block" data-i18n="sBattery">Solar Batarya</span>
+            <span id="valBattery" class="text-base font-mono font-bold text-charcoal mt-0.5 block">92%</span>
           </div>
 
-          <!-- Calculated Rationing & Survival Rate -->
-          <div class="bg-emeraldStatus/10 border border-emeraldStatus/30 rounded-2xl p-3.5 flex items-center justify-between">
-            <div>
-              <span class="text-[11px] text-slate-300 block" data-i18n="dailyRationLabel">Rationed Micro-Dose</span>
-              <span id="dailyRationValue" class="text-sm font-mono font-bold text-white">45 ml / day</span>
-            </div>
-            <div class="text-right">
-              <span class="text-[11px] text-slate-300 block" data-i18n="survivalProbLabel">Survival Probability</span>
-              <span id="survivalProbValue" class="text-base font-mono font-extrabold text-emeraldStatus">97%</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- PLANT HEALTH ASSISTANT & LEAF CAMERA -->
-        <div class="bg-surface border border-slate-800/90 rounded-3xl p-5 shadow-xl flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <div class="flex items-center gap-2">
-                <span class="text-lg">🔬</span>
-                <h3 class="text-sm sm:text-base font-bold text-white" data-i18n="leafCamTitle">Leaf Health Camera</h3>
-              </div>
-              <span class="text-[10px] font-mono px-2 py-0.5 rounded-md bg-slate-800 text-slate-300">AI VISION</span>
-            </div>
-            <p class="text-xs text-slate-400 mb-3" data-i18n="leafCamDesc">Micro-camera inspects leaf surface for early chlorosis, spots, or nutrient deficiency.</p>
-
-            <!-- Interactive Leaf Scanner Viewport -->
-            <div class="relative h-28 rounded-2xl bg-[#0b0e11] border border-slate-800 overflow-hidden flex items-center justify-center mb-3">
-              <!-- Leaf Illustration -->
-              <svg id="leafScanSvg" class="w-16 h-16 text-emeraldStatus transition-colors duration-300" viewBox="0 0 64 64" fill="currentColor">
-                <path d="M52 12C34 12 16 22 12 44c-.5 2.8 1.8 5.2 4.6 4.6C38 44 50 28 52 12z" opacity="0.85"/>
-                <path d="M14 46L44 20" stroke="#0f1215" stroke-width="2.5" stroke-linecap="round"/>
+          <!-- 6. Leaf Camera Scan -->
+          <button onclick="runLeafCameraScan()" class="bg-subtle hover:bg-gallery border border-hairline rounded-xl p-2.5 text-left transition group">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] text-muted" data-i18n="sLeafCam">Yaprak Kamerası</span>
+              <svg class="w-3 h-3 text-copper group-hover:rotate-45 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="12" cy="12" r="3" />
+                <path d="M3 9V5h4M21 9V5h-4M3 15v4h4M21 15v4h-4" />
               </svg>
-              <!-- Animated Scan Beam -->
-              <div id="scanLaser" class="hidden absolute inset-x-4 h-0.5 bg-emeraldStatus shadow-[0_0_10px_#10b981] animate-scan"></div>
-              <!-- Corner Reticles -->
-              <span class="absolute top-2 left-2 w-2.5 h-2.5 border-t-2 border-l-2 border-copper"></span>
-              <span class="absolute top-2 right-2 w-2.5 h-2.5 border-t-2 border-r-2 border-copper"></span>
-              <span class="absolute bottom-2 left-2 w-2.5 h-2.5 border-b-2 border-l-2 border-copper"></span>
-              <span class="absolute bottom-2 right-2 w-2.5 h-2.5 border-b-2 border-r-2 border-copper"></span>
             </div>
+            <span id="valLeafStatus" class="text-xs font-semibold text-forest mt-1 block truncate" data-i18n="leafHealthy">Sağlıklı / Leke Yok</span>
+          </button>
+        </div>
+
+        <!-- One-Tap Remote Watering Button -->
+        <button id="btnWaterRemote" onclick="triggerRemoteWatering()" class="mt-4 w-full py-3 px-4 rounded-xl bg-forest hover:bg-[#23472F] text-white text-xs font-semibold tracking-wide flex items-center justify-center gap-2 transition active:scale-[0.99]">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3.75c-3.75 4.5-6.75 7.875-6.75 11.25a6.75 6.75 0 0013.5 0c0-3.375-3-6.75-6.75-11.25z" />
+          </svg>
+          <span id="btnWaterRemoteText" data-i18n="btnWaterNow">Uzaktan Sula</span>
+        </button>
+      </div>
+
+      <!-- 2. SMART VACATION MODE (DATE PICKERS + MICRO-RATIONING) -->
+      <div class="bg-surface border border-hairline rounded-2xl p-4 sm:p-5 studio-shadow">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <svg class="w-4 h-4 text-copper" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <rect x="3" y="4" width="18" height="18" rx="2" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
+            </svg>
+            <h3 class="text-xs font-semibold text-charcoal" data-i18n="vacTitle">Tatil Modu (Mikro-Oranlama)</h3>
           </div>
 
-          <div class="flex flex-col gap-2">
-            <div id="leafDiagnosisText" class="text-xs bg-[#111519] border border-slate-800 rounded-xl px-3 py-2 text-emeraldStatus font-medium" data-i18n="leafHealthyMsg">
-              ✓ Chlorophyll index optimal. Zero fungal spots detected.
-            </div>
-            <button onclick="runLeafScan()" class="w-full py-2.5 px-4 rounded-xl bg-surfaceLight hover:bg-slate-800 border copper-border text-xs font-semibold text-white transition active:scale-95 flex items-center justify-center gap-2">
-              <span>📷</span>
-              <span data-i18n="btnScanLeaf">Run Leaf Surface Scan</span>
-            </button>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" id="vacEnabled" class="sr-only peer" checked onchange="recalculateVacation()" />
+            <div class="w-8 h-4 bg-hairline rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-charcoal"></div>
+          </label>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 mb-3">
+          <div class="bg-subtle border border-hairline rounded-lg p-2">
+            <label class="text-[10px] text-muted block mb-0.5" data-i18n="lblDepart">Gidiş Tarihi</label>
+            <input type="date" id="dateStart" value="2026-12-10" onchange="recalculateVacation()" class="w-full bg-transparent text-xs font-mono font-medium text-charcoal focus:outline-none" />
+          </div>
+          <div class="bg-subtle border border-hairline rounded-lg p-2">
+            <label class="text-[10px] text-muted block mb-0.5" data-i18n="lblReturn">Dönüş Tarihi</label>
+            <input type="date" id="dateEnd" value="2026-12-24" onchange="recalculateVacation()" class="w-full bg-transparent text-xs font-mono font-medium text-charcoal focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 bg-subtle border border-hairline rounded-xl p-2.5 text-center">
+          <div>
+            <span class="text-[10px] text-muted block" data-i18n="vacDurationLbl">Süre</span>
+            <span id="vacDaysVal" class="text-xs font-mono font-bold text-charcoal">14 Gün</span>
+          </div>
+          <div class="border-x border-hairline">
+            <span class="text-[10px] text-muted block" data-i18n="vacRationLbl">Günlük Doz</span>
+            <span id="vacRationVal" class="text-xs font-mono font-bold text-copper">46 ml/gün</span>
+          </div>
+          <div>
+            <span class="text-[10px] text-muted block" data-i18n="vacAutonomyLbl">Hazne Ömrü</span>
+            <span id="vacAutonomyVal" class="text-xs font-mono font-bold text-forest">18 Gün</span>
           </div>
         </div>
       </div>
 
-      <!-- 3. 7-DAY MOISTURE HISTORY CHART & SMART NOTIFICATIONS FEED -->
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
-        
-        <!-- 7-Day Moisture Chart (7 Cols) -->
-        <div class="md:col-span-7 bg-surface border border-slate-800/90 rounded-3xl p-5 shadow-xl">
-          <div class="flex items-center justify-between mb-3">
-            <div>
-              <h3 class="text-sm font-bold text-white" data-i18n="chartTitle">7-Day Soil Moisture History</h3>
-              <p class="text-[11px] text-slate-400" data-i18n="chartSub">Automated micro-pump interventions keep moisture steady</p>
-            </div>
-            <span class="text-xs font-mono text-emeraldStatus font-bold" id="chartAvgBadge">AVG 68%</span>
+      <!-- 3. LIVE 7-DAY MOISTURE SVG CHART & SYSTEM EVENT LOG -->
+      <div class="bg-surface border border-hairline rounded-2xl p-4 sm:p-5 studio-shadow flex-1 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-semibold text-charcoal" data-i18n="chartTitle">7 Günlük Toprak Nemi Geçmişi</h3>
+            <span class="text-[10px] font-mono text-muted" data-i18n="chartUnit">PERİYODİK TELEMETRİ (%)</span>
           </div>
 
-          <!-- Responsive Bar Chart -->
-          <div id="moistureChartBars" class="h-36 pt-4 pb-1 px-2 bg-[#111519] rounded-2xl border border-slate-800 flex items-end justify-between gap-2">
-            <!-- Bars populated dynamically by JS -->
+          <!-- Clean Architectural SVG Line Chart -->
+          <div class="bg-subtle border border-hairline rounded-xl p-2.5 mb-3">
+            <svg id="moistureChartSvg" viewBox="0 0 320 82" class="w-full h-20 overflow-visible">
+              <!-- Horizontal reference gridlines -->
+              <line x1="24" y1="12" x2="310" y2="12" stroke="#E2E0D8" stroke-width="1" stroke-dasharray="3 3" />
+              <line x1="24" y1="42" x2="310" y2="42" stroke="#E2E0D8" stroke-width="1" stroke-dasharray="3 3" />
+              <line x1="24" y1="70" x2="310" y2="70" stroke="#E2E0D8" stroke-width="1" />
+              <text x="0" y="15" fill="#686762" font-size="8" font-family="JetBrains Mono">80%</text>
+              <text x="0" y="45" fill="#686762" font-size="8" font-family="JetBrains Mono">50%</text>
+              <text x="0" y="73" fill="#686762" font-size="8" font-family="JetBrains Mono">20%</text>
+              <!-- Dynamic Polyline & Area -->
+              <polygon id="chartAreaPoly" fill="rgba(45, 90, 60, 0.08)" points="" />
+              <polyline id="chartLinePoly" fill="none" stroke="#2D5A3C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="" />
+              <g id="chartDotsGroup"></g>
+            </svg>
           </div>
         </div>
 
-        <!-- Live Smart Notifications Feed (5 Cols) -->
-        <div class="md:col-span-5 bg-surface border border-slate-800/90 rounded-3xl p-5 shadow-xl flex flex-col">
-          <div class="flex items-center justify-between mb-3">
-            <h3 class="text-sm font-bold text-white" data-i18n="notifTitle">Smart Alerts Feed</h3>
-            <span id="notifCountBadge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-copper/20 text-copperLight">3 LIVE</span>
+        <!-- Timestamped System Log -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[10px] font-mono uppercase tracking-wider text-muted" data-i18n="logHeader">SİSTEM OLAY KAYDI</span>
+            <button onclick="applyNutrientCare()" class="text-[11px] font-medium text-copper hover:underline" data-i18n="btnNutrientBoost">+ Besin Takviyesi Uygula</button>
           </div>
-          <div id="notificationsList" class="space-y-2 max-h-36 overflow-y-auto pr-1 text-xs">
-            <!-- Populated dynamically by JS -->
+          <div id="eventLogList" class="space-y-1.5 max-h-28 overflow-y-auto thin-scroll pr-1">
+            <!-- Populated via JS -->
           </div>
         </div>
       </div>
@@ -533,723 +438,1370 @@
     </section>
   </main>
 
-  <!-- PLANT GUIDE & AUTO-CALIBRATION MODAL -->
-  <div id="plantGuideModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-surface border copper-border rounded-3xl max-w-lg w-full p-6 shadow-2xl">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
-        <div class="flex items-center gap-2">
-          <span class="text-xl">📖</span>
-          <h3 class="text-base sm:text-lg font-bold text-white" data-i18n="modalTitle">Species Auto-Calibration Guide</h3>
-        </div>
-        <button onclick="closePlantGuideModal()" class="w-8 h-8 rounded-xl bg-surfaceLight text-slate-400 hover:text-white flex items-center justify-center font-bold">✕</button>
-      </div>
-      <p class="text-xs text-slate-300 mb-4" data-i18n="modalDesc">Select or scan a plant species. The Smart Planter automatically configures soil moisture thresholds, micro-pump dose volume, and light alerts.</p>
-      
-      <div class="space-y-2.5 mb-5">
-        <div class="p-3 rounded-2xl bg-[#111519] border border-slate-800 flex items-center justify-between">
-          <div>
-            <div class="text-sm font-bold text-white">🌱 <span data-i18n="potBasilName">Kitchen Basil</span> <span class="text-xs font-normal text-slate-400">(Ocimum basilicum)</span></div>
-            <div class="text-xs text-slate-400 mt-0.5" data-i18n="guideBasilSpec">Triggers watering below 45% • Stops at 72% • High sunlight</div>
-          </div>
-          <button onclick="selectPot('basil'); closePlantGuideModal();" class="px-3 py-1.5 rounded-xl bg-emeraldStatus/20 text-emeraldStatus text-xs font-bold hover:bg-emeraldStatus/30" data-i18n="btnActivate">Activate</button>
-        </div>
-
-        <div class="p-3 rounded-2xl bg-[#111519] border border-slate-800 flex items-center justify-between">
-          <div>
-            <div class="text-sm font-bold text-white">🌸 <span data-i18n="potOrchidName">Living Room Orchid</span> <span class="text-xs font-normal text-slate-400">(Phalaenopsis)</span></div>
-            <div class="text-xs text-slate-400 mt-0.5" data-i18n="guideOrchidSpec">Triggers watering below 35% • Stops at 55% • Indirect light</div>
-          </div>
-          <button onclick="selectPot('orchid'); closePlantGuideModal();" class="px-3 py-1.5 rounded-xl bg-emeraldStatus/20 text-emeraldStatus text-xs font-bold hover:bg-emeraldStatus/30" data-i18n="btnActivate">Activate</button>
-        </div>
-
-        <div class="p-3 rounded-2xl bg-[#111519] border border-slate-800 flex items-center justify-between">
-          <div>
-            <div class="text-sm font-bold text-white">🌵 <span data-i18n="potCactusName">Desk Cactus</span> <span class="text-xs font-normal text-slate-400">(Echinocactus)</span></div>
-            <div class="text-xs text-slate-400 mt-0.5" data-i18n="guideCactusSpec">Triggers watering below 12% • Stops at 28% • Anti-root-rot guard</div>
-          </div>
-          <button onclick="selectPot('cactus'); closePlantGuideModal();" class="px-3 py-1.5 rounded-xl bg-emeraldStatus/20 text-emeraldStatus text-xs font-bold hover:bg-emeraldStatus/30" data-i18n="btnActivate">Activate</button>
-        </div>
-      </div>
-
-      <button onclick="closePlantGuideModal()" class="w-full py-2.5 rounded-xl bg-copper text-white font-semibold text-xs hover:bg-copperLight transition" data-i18n="btnClose">Done</button>
-    </div>
-  </div>
-
   <!-- FOOTER -->
-  <footer class="border-t border-slate-800/80 py-3 px-4 text-center text-[11px] text-slate-500">
-    <span data-i18n="footerNote">Smart Planter (Akıllı Saksı) • CORE0117.3 Creative Thinking &amp; Problem Solving Prototype</span>
+  <footer class="border-t border-hairline py-3 px-6 text-center text-[11px] font-mono text-muted">
+    <span data-i18n="footerCopy">AKILLI SAKSI • ENDÜSTRİYEL TASARIM VE OTONOM SİSTEM PROTOTİPİ</span>
   </footer>
 
-  <!-- =====================================================================
-       APPLICATION LOGIC & BILINGUAL STATE ENGINE (EN / TR)
-  ====================================================================== -->
+  <!-- =========================================================================
+       THREE.JS 3D PBR HARDWARE STUDIO & BI-DIRECTIONAL OS ENGINE
+  ========================================================================== -->
   <script>
-    // Bilingual Dictionary
-    const i18n = {
-      en: {
-        appTitle: "Smart Planter",
-        badgeSub: "Autonomous Twin",
-        appTagline: "Nature-Powered Plant Care Ecosystem",
-        tabHardware: "Hardware Twin",
-        tabCompanion: "Companion App",
-        hwKicker: "Industrial Digital Twin",
-        hwTitle: "Monolithic Smart Planter",
-        dayMode: "Daylight",
-        nightMode: "Night Mode",
-        offlineTitle: "Wi-Fi Disconnected — Local MCU Active",
-        offlineDesc: "Soil moisture sensing & autonomous micro-pump run locally on the planter's chip without internet.",
-        labelRainRim: "Rainwater Rim",
-        labelSolarStrip: "Solar Strip",
-        oledMoisture: "Soil Moisture",
-        oledWatering: "Watering...",
-        oledLow: "LOW MOISTURE",
-        oledOptimal: "OPTIMAL",
-        reservoirLabel: "Reservoir",
-        copperNote: "Copper Waterline Trim",
-        overflowSafe: "Overflow Guard: Ready",
-        overflowActive: "Overflow Channel: Diverting Excess",
-        simControlsTitle: "Environment Simulator",
-        simHint: "Test autonomous responses",
-        btnDryness: "Fast-Forward Dryness",
-        btnRain: "Simulate Rain",
-        btnManualFill: "Manual Top-Fill",
-        btnSunNight: "Toggle Sun / Night",
-        btnOfflineTest: "Wi-Fi Offline Autonomy Test",
-        btnOfflineSub: "Verify local MCU watering without internet",
-        appKicker: "Companion Mobile App",
-        appHeader: "My Smart Pots",
-        btnPlantGuide: "Plant Guide & Calibration",
-        potBasilName: "Kitchen Basil",
-        potBasilRange: "Target: 60–75%",
-        potOrchidName: "Living Room Orchid",
-        potOrchidRange: "Target: 45–60%",
-        potCactusName: "Desk Cactus",
-        potCactusRange: "Target: 15–30%",
-        sensorMoisture: "Soil Moisture",
-        sensorReservoir: "Reservoir",
-        sensorLight: "Sunlight",
-        sensorNutrients: "Nutrients",
-        sensorBattery: "Solar Battery",
-        statusIdeal: "Ideal Level",
-        statusLow: "Below Threshold",
-        statusRainHarvest: "Rain + Manual",
-        statusLightGood: "Optimal UV",
-        statusNpkGood: "NPK Balanced",
-        statusNpkLow: "Fertilizer Soon",
-        statusCharging: "Solar Charging",
-        statusStandby: "Battery Standby",
-        btnWaterNow: "Water Now — Trigger Micro-Pump",
-        btnWateringNow: "Micro-Pump Active — Irrigating...",
-        vacationTitle: "Smart Vacation Mode",
-        vacationDesc: "Set your departure & return window. The planter rations reservoir water automatically.",
-        tripDurationLabel: "Trip Duration",
-        daysUnit: "Days",
-        dailyRationLabel: "Rationed Micro-Dose",
-        survivalProbLabel: "Survival Probability",
-        leafCamTitle: "Leaf Health Camera",
-        leafCamDesc: "Micro-camera inspects leaf surface for early chlorosis, spots, or nutrient deficiency.",
-        leafHealthyMsg: "✓ Chlorophyll index optimal. Zero fungal spots detected.",
-        leafWarningMsg: "⚠ Mild nitrogen tip yellowing detected. Fertilizer alert sent.",
-        btnScanLeaf: "Run Leaf Surface Scan",
-        chartTitle: "7-Day Soil Moisture History",
-        chartSub: "Automated micro-pump interventions keep moisture steady",
-        notifTitle: "Smart Alerts Feed",
-        modalTitle: "Species Auto-Calibration Guide",
-        modalDesc: "Select or scan a plant species. The Smart Planter automatically configures soil moisture thresholds, micro-pump dose volume, and light alerts.",
-        guideBasilSpec: "Triggers watering below 45% • Stops at 72% • High sunlight",
-        guideOrchidSpec: "Triggers watering below 35% • Stops at 55% • Indirect light",
-        guideCactusSpec: "Triggers watering below 12% • Stops at 28% • Anti-root-rot guard",
-        btnActivate: "Activate",
-        btnClose: "Done",
-        footerNote: "Smart Planter (Akıllı Saksı) • CORE0117.3 Creative Thinking & Problem Solving Prototype"
-      },
+    // -------------------------------------------------------------------------
+    // 1. BILINGUAL LOCALIZATION DICTIONARY (TR DEFAULT / EN)
+    // -------------------------------------------------------------------------
+    const dict = {
       tr: {
-        appTitle: "Akıllı Saksı",
-        badgeSub: "Otonom Dijital İkiz",
-        appTagline: "Doğadan Beslenen Otonom Bitki Bakım Ekosistemi",
-        tabHardware: "Donanım İkizi",
-        tabCompanion: "Mobil Uygulama",
-        hwKicker: "Endüstriyel Dijital İkiz",
-        hwTitle: "Monolitik Akıllı Saksı",
-        dayMode: "Gün Işığı",
-        nightMode: "Gece Modu",
-        offlineTitle: "Wi-Fi Kesildi — Yerel Mikroişlemci Devrede",
-        offlineDesc: "Nem ölçümü ve otonom mikro pompa internet olmasa bile saksının kendi çipi üzerinde çalışmaya devam eder.",
-        labelRainRim: "Yağmur Hasat Kanalı",
-        labelSolarStrip: "Gizli Güneş Şeridi",
-        oledMoisture: "Toprak Nemi",
-        oledWatering: "Sulanıyor...",
-        oledLow: "DÜŞÜK NEM",
-        oledOptimal: "İDEAL NEM",
-        reservoirLabel: "Alt Hazne",
-        copperNote: "Bakır Su Sınırı Çizgisi",
-        overflowSafe: "Taşma Koruması: Aktif",
-        overflowActive: "Tahliye Kanalı: Fazla Su Atılıyor",
-        simControlsTitle: "Ortam Simülatörü",
-        simHint: "Otonom tepkileri test edin",
-        btnDryness: "Kuruluğu Hızlandır",
-        btnRain: "Yağmur Yağdır",
-        btnManualFill: "Üstten Manuel Doldur",
-        btnSunNight: "Güneş / Gece Değiştir",
-        btnOfflineTest: "Wi-Fi Çevrimdışı Otonomi Testi",
-        btnOfflineSub: "İnternetsiz yerel sulama kararını doğrulayın",
-        appKicker: "Karanlık Mod Mobil Uygulama",
-        appHeader: "Akıllı Saksılarım",
-        btnPlantGuide: "Bitki Rehberi & Kalibrasyon",
-        potBasilName: "Mutfak Fesleğeni",
-        potBasilRange: "Hedef: %60–75",
-        potOrchidName: "Salon Orkidesi",
-        potOrchidRange: "Hedef: %45–60",
-        potCactusName: "Masa Kaktüsü",
-        potCactusRange: "Hedef: %15–30",
-        sensorMoisture: "Toprak Nemi",
-        sensorReservoir: "Su Haznesi",
-        sensorLight: "Gün Işığı",
-        sensorNutrients: "Toprak Besini",
-        sensorBattery: "Güneş Pili",
-        statusIdeal: "İdeal Seviye",
-        statusLow: "Kritik Eşik Altı",
-        statusRainHarvest: "Yağmur + Manuel",
-        statusLightGood: "İdeal UV",
-        statusNpkGood: "NPK Dengeli",
-        statusNpkLow: "Gübre Zamanı",
-        statusCharging: "Güneşle Şarj",
-        statusStandby: "Batarya Beklemede",
-        btnWaterNow: "Şimdi Sula — Mikro Pompayı Başlat",
-        btnWateringNow: "Mikro Pompa Çalışıyor — Sulanıyor...",
-        vacationTitle: "Akıllı Tatil Modu",
-        vacationDesc: "Gidiş ve dönüş sürenizi seçin. Saksı haznedeki suyu bu tarihlere göre idareli oranlar.",
-        tripDurationLabel: "Seyahat Süresi",
-        daysUnit: "Gün",
-        dailyRationLabel: "Günlük Mikro Doz",
-        survivalProbLabel: "Hayatta Kalma Oranı",
-        leafCamTitle: "Yaprak Sağlık Kamerası",
-        leafCamDesc: "Mikro kamera yaprak yüzeyini tarayarak sararma, leke ve besin eksikliğini erken yakalar.",
-        leafHealthyMsg: "✓ Klorofil indeksi ideal. Yaprakta hastalık lekesi yok.",
-        leafWarningMsg: "⚠ Uçlarda hafif azot sararması tespit edildi. Gübre uyarısı gönderildi.",
-        btnScanLeaf: "Yaprak Yüzeyini Tara",
+        brandTitle: "AKILLI SAKSI",
+        specTag: "REV 2.4 • ENDÜSTRİYEL PROTOTİP",
+        brandSub: "Doğadan Beslenen Otonom Bitki Bakım Sistemi",
+        btnDemo: "30sn Tanıtım Akışı",
+        btnStop: "Akışı Durdur",
+        mob3D: "3B Donanım Stüdyosu",
+        mobApp: "Smart Planter OS",
+        cadLabel: "3B FİZİKSEL PROTOTİP • 360° İNCELEME",
+        cadTitle: "Monolitik Mat Gövde & Otonom Rezervuar",
+        btnResetCam: "Açı Sıfırla",
+        btnCutaway: "Kesit Görünümü",
+        legendTitle: "İÇ MİMARİ BİLEŞENLER",
+        leg1: "01. Üst Yağmur Toplama Kanalı",
+        leg2: "02. Kapasitif Nem & NPK Probu",
+        leg3: "03. Alt Su Haznesi & Mikro Pompa",
+        leg4: "04. Güvenli Taşma Tahliye Borusu",
+        orbitHint: "Sürükle: 360° Döndür • Kaydır: Yakınlaş",
+        lblSunlight: "Güneş Işığı & Solar Şerit",
+        btnRain: "Yağmur Simülasyonu",
+        btnDryness: "Kuruluk Testi",
+        btnManualFill: "Üstten Su Doldur",
+        appSubhead: "Bağlı Saksı & Bitki Profili",
+        syncBadge: "SENKRONİZE",
+        potBasil: "Mutfak — Fesleğen",
+        potOrchid: "Salon — Orkide",
+        potMonstera: "Ofis — Monstera",
+        potCactus: "Balkon — Kaktüs",
+        rangeBasil: "Hedef Nem: 45–75%",
+        rangeOrchid: "Hedef Nem: 35–58%",
+        rangeMonstera: "Hedef Nem: 40–68%",
+        rangeCactus: "Hedef Nem: 12–28%",
+        sMoisture: "Toprak Nemi",
+        sReservoir: "Hazne Seviyesi",
+        sLight: "Günlük Işık",
+        sNutrients: "Besin / NPK",
+        sBattery: "Solar Batarya",
+        sLeafCam: "Yaprak Kamerası",
+        leafHealthy: "Sağlıklı / Leke Yok",
+        leafScanning: "Yaprak Taranıyor...",
+        leafAlert: "Erken Sararma Tespiti",
+        btnWaterNow: "Uzaktan Sula",
+        btnWatering: "Mikro Pompa Aktif — Sulanıyor...",
+        vacTitle: "Tatil Modu (Mikro-Oranlama)",
+        lblDepart: "Gidiş Tarihi",
+        lblReturn: "Dönüş Tarihi",
+        vacDurationLbl: "Süre",
+        vacRationLbl: "Günlük Doz",
+        vacAutonomyLbl: "Hazne Ömrü",
         chartTitle: "7 Günlük Toprak Nemi Geçmişi",
-        chartSub: "Otonom mikro pompa müdahaleleri nemi dengede tutar",
-        notifTitle: "Akıllı Bildirim Akışı",
-        modalTitle: "Tür Bazlı Otomatik Kalibrasyon Rehberi",
-        modalDesc: "Bitki türünü seçin veya fotoğrafını çekin. Akıllı Saksı sulama eşiklerini ve doz miktarını otomatik ayarlar.",
-        guideBasilSpec: "%45 altında sulamayı başlatır • %72'de durdurur • Bol ışık",
-        guideOrchidSpec: "%35 altında sulamayı başlatır • %55'te durdurur • Yarı gölge",
-        guideCactusSpec: "%12 altında sulamayı başlatır • %28'de durdurur • Kök çürüme korumalı",
-        btnActivate: "Etkinleştir",
-        btnClose: "Tamam",
-        footerNote: "Akıllı Saksı (Smart Planter) • CORE0117.3 Yaratıcı Düşünme & Problem Çözme Prototipi"
+        chartUnit: "PERİYODİK TELEMETRİ (%)",
+        logHeader: "SİSTEM OLAY KAYDI",
+        btnNutrientBoost: "+ Besin Takviyesi Uygula",
+        footerCopy: "AKILLI SAKSI • ENDÜSTRİYEL TASARIM VE OTONOM SİSTEM PROTOTİPİ",
+        oledSub: "TOPRAK NEMİ",
+        stateBalanced: "OTONOM DENGE",
+        stateDry: "DÜŞÜK NEM UYARISI",
+        stateWatering: "OTONOM SULAMA AKTİF",
+        stateRain: "YAĞMUR HASADI AKTİF"
+      },
+      en: {
+        brandTitle: "SMART PLANTER",
+        specTag: "REV 2.4 • INDUSTRIAL PROTOTYPE",
+        brandSub: "Nature-Powered Autonomous Plant Care System",
+        btnDemo: "30s Storyboard",
+        btnStop: "Stop Sequence",
+        mob3D: "3D Hardware Studio",
+        mobApp: "Smart Planter OS",
+        cadLabel: "3D PHYSICAL PROTOTYPE • 360° INSPECTION",
+        cadTitle: "Monolithic Matte Body & Autonomous Reservoir",
+        btnResetCam: "Reset View",
+        btnCutaway: "Cutaway View",
+        legendTitle: "INTERNAL ARCHITECTURE",
+        leg1: "01. Top Rainwater Catchment Rim",
+        leg2: "02. Capacitive Moisture & NPK Probe",
+        leg3: "03. Lower Reservoir & Micro-Pump",
+        leg4: "04. Safety Overflow Drain Pipe",
+        orbitHint: "Drag: Rotate 360° • Scroll: Zoom",
+        lblSunlight: "Sunlight & Solar Strip",
+        btnRain: "Simulate Rain",
+        btnDryness: "Dryness Cycle",
+        btnManualFill: "Manual Top-Fill",
+        appSubhead: "Connected Planter & Species Profile",
+        syncBadge: "SYNCHRONIZED",
+        potBasil: "Kitchen — Basil",
+        potOrchid: "Living Room — Orchid",
+        potMonstera: "Office — Monstera",
+        potCactus: "Balcony — Cactus",
+        rangeBasil: "Target Moisture: 45–75%",
+        rangeOrchid: "Target Moisture: 35–58%",
+        rangeMonstera: "Target Moisture: 40–68%",
+        rangeCactus: "Target Moisture: 12–28%",
+        sMoisture: "Soil Moisture",
+        sReservoir: "Reservoir Level",
+        sLight: "Daily Light",
+        sNutrients: "Nutrients / NPK",
+        sBattery: "Solar Battery",
+        sLeafCam: "Leaf Camera Scan",
+        leafHealthy: "Healthy / No Spots",
+        leafScanning: "Scanning Foliage...",
+        leafAlert: "Early Chlorosis Spot",
+        btnWaterNow: "Water Now",
+        btnWatering: "Micro-Pump Active — Irrigating...",
+        vacTitle: "Smart Vacation Mode (Micro-Rationing)",
+        lblDepart: "Departure Date",
+        lblReturn: "Return Date",
+        vacDurationLbl: "Duration",
+        vacRationLbl: "Daily Ration",
+        vacAutonomyLbl: "Tank Autonomy",
+        chartTitle: "7-Day Soil Moisture History",
+        chartUnit: "PERIODIC TELEMETRY (%)",
+        logHeader: "SYSTEM EVENT LOG",
+        btnNutrientBoost: "+ Apply Nutrient Care",
+        footerCopy: "SMART PLANTER • INDUSTRIAL DESIGN & AUTONOMOUS SYSTEM PROTOTYPE",
+        oledSub: "MOISTURE",
+        stateBalanced: "AUTONOMOUS BALANCE",
+        stateDry: "LOW MOISTURE ALERT",
+        stateWatering: "AUTONOMOUS IRRIGATION",
+        stateRain: "RAINWATER HARVESTING"
       }
     };
 
-    // State Store
-    let currentLang = 'en';
-    let activePotId = 'basil';
-    let isDaylight = true;
-    let isOffline = false;
-    let isWatering = false;
-    let scanToggle = false;
-
+    // -------------------------------------------------------------------------
+    // 2. INDEPENDENT PLANT & POT STATE DATA
+    // -------------------------------------------------------------------------
     const pots = {
       basil: {
         id: 'basil',
         moisture: 72,
-        threshold: 45,
-        target: 72,
+        minThreshold: 28,
+        targetMoisture: 70,
         reservoir: 78,
-        light: '6.4h',
-        nutrients: 84,
-        battery: 91,
-        dailyMl: 45,
-        history: [68, 62, 74, 65, 61, 73, 72],
-        plantType: 'basil'
+        lightHours: 6.4,
+        lux: '14k lx',
+        nutrients: 88,
+        battery: 92,
+        leafAlert: false,
+        dailyMl: 46,
+        history: [64, 58, 52, 71, 66, 61, 72]
       },
       orchid: {
         id: 'orchid',
-        moisture: 54,
-        threshold: 35,
-        target: 55,
-        reservoir: 85,
-        light: '4.1h',
-        nutrients: 79,
-        battery: 88,
-        dailyMl: 25,
-        history: [52, 48, 56, 51, 46, 55, 54],
-        plantType: 'orchid'
+        moisture: 55,
+        minThreshold: 25,
+        targetMoisture: 55,
+        reservoir: 84,
+        lightHours: 4.5,
+        lux: '8.2k lx',
+        nutrients: 82,
+        battery: 89,
+        leafAlert: false,
+        dailyMl: 28,
+        history: [52, 48, 44, 56, 51, 49, 55]
+      },
+      monstera: {
+        id: 'monstera',
+        moisture: 64,
+        minThreshold: 28,
+        targetMoisture: 65,
+        reservoir: 74,
+        lightHours: 5.8,
+        lux: '11k lx',
+        nutrients: 85,
+        battery: 94,
+        leafAlert: false,
+        dailyMl: 40,
+        history: [60, 54, 48, 66, 62, 58, 64]
       },
       cactus: {
         id: 'cactus',
-        moisture: 26,
-        threshold: 12,
-        target: 28,
+        moisture: 24,
+        minThreshold: 10,
+        targetMoisture: 25,
         reservoir: 92,
-        light: '8.2h',
-        nutrients: 90,
-        battery: 96,
-        dailyMl: 10,
-        history: [28, 25, 22, 19, 28, 27, 26],
-        plantType: 'cactus'
+        lightHours: 8.2,
+        lux: '22k lx',
+        nutrients: 94,
+        battery: 98,
+        leafAlert: false,
+        dailyMl: 12,
+        history: [26, 23, 20, 18, 25, 24, 24]
       }
     };
 
-    let notifications = [
-      { time: "09:15", type: "emerald", en: "Kitchen Basil: Ideal moisture (72%) maintained.", tr: "Mutfak Fesleğeni: İdeal nem (%72) korunuyor." },
-      { time: "07:40", type: "sky", en: "Rainwater harvesting added +140ml to reservoir.", tr: "Yağmur suyu hasadı hazneye +140ml ekledi." },
-      { time: "Yesterday", type: "amber", en: "Solar strip topped internal battery to 91%.", tr: "Güneş şeridi dahili bataryayı %91'e şarj etti." }
+    let currentLang = 'tr';
+    let activePotId = 'basil';
+    let cutawayEnabled = false;
+    let isWatering = false;
+    let isRaining = false;
+    let sunlightPct = 75;
+    let leafScanActive = false;
+
+    // Smooth interpolated visual values for 3D scene
+    let visualMoisture = 72;
+    let visualReservoir = 78;
+    let visualDroop = 0; // 0 = healthy upright, 1 = wilted droop
+    let visualShellOpacity = 1.0;
+
+    let eventLogs = [
+      { time: '09:14', tr: 'Mutfak — Fesleğen: Toprak nemi %72 ideal dengede.', en: 'Kitchen — Basil: Soil moisture balanced at 72%.' },
+      { time: '07:45', tr: 'Üst toplama kanalı hazneye +120 ml yağmur suyu aktardı.', en: 'Top catchment rim channeled +120 ml rainwater to tank.' },
+      { time: '06:30', tr: 'Monokristalin güneş şeridi bataryayı %92 seviyesine şarj etti.', en: 'Monocrystalline solar strip charged battery to 92%.' }
     ];
 
-    // Helper: Toast Notification
+    // -------------------------------------------------------------------------
+    // 3. THREE.JS 3D STUDIO SCENE SETUP
+    // -------------------------------------------------------------------------
+    const container = document.getElementById('threeContainer');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xEAE8E1);
+    scene.fog = new THREE.Fog(0xEAE8E1, 10, 24);
+
+    const camera = new THREE.PerspectiveCamera(36, container.clientWidth / container.clientHeight, 0.1, 100);
+    const defaultCamPos = new THREE.Vector3(0, 3.1, 7.6);
+    const defaultTarget = new THREE.Vector3(0, 1.45, 0);
+    camera.position.copy(defaultCamPos);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    container.appendChild(renderer.domElement);
+
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.target.copy(defaultTarget);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 4.2;
+    controls.maxDistance = 12.5;
+    controls.maxPolarAngle = Math.PI * 0.49;
+    controls.minPolarAngle = 0.15;
+    controls.update();
+
+    // Three-Point Industrial Studio Lighting
+    const hemiLight = new THREE.HemisphereLight(0xFFFDF9, 0xD6D2C8, 0.72);
+    scene.add(hemiLight);
+
+    const keySunLight = new THREE.DirectionalLight(0xFFF6E8, 1.45);
+    keySunLight.position.set(4.5, 7.5, 5.0);
+    keySunLight.castShadow = true;
+    keySunLight.shadow.mapSize.width = 1024;
+    keySunLight.shadow.mapSize.height = 1024;
+    keySunLight.shadow.camera.near = 1;
+    keySunLight.shadow.camera.far = 20;
+    const dShadow = 3.5;
+    keySunLight.shadow.camera.left = -dShadow;
+    keySunLight.shadow.camera.right = dShadow;
+    keySunLight.shadow.camera.top = dShadow;
+    keySunLight.shadow.camera.bottom = -dShadow;
+    keySunLight.shadow.bias = -0.0005;
+    scene.add(keySunLight);
+
+    const rimLight = new THREE.DirectionalLight(0xE2ECF5, 0.55);
+    rimLight.position.set(-4.5, 5.0, -4.5);
+    scene.add(rimLight);
+
+    // -------------------------------------------------------------------------
+    // 4. PROCEDURAL PBR TEXTURES (MICRO-GRAIN BASALT, SOIL, OLED DISPLAY)
+    // -------------------------------------------------------------------------
+    function createBasaltBumpTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 256;
+      const g = c.getContext('2d');
+      g.fillStyle = '#808080';
+      g.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 9000; i++) {
+        const x = Math.random() * 256;
+        const y = Math.random() * 256;
+        const v = 108 + Math.floor(Math.random() * 40);
+        g.fillStyle = `rgb(${v},${v},${v})`;
+        g.fillRect(x, y, 1.5, 1.5);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(4, 3);
+      return tex;
+    }
+
+    function createConcretePedestalTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 256;
+      const g = c.getContext('2d');
+      g.fillStyle = '#DFDDD5';
+      g.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 6000; i++) {
+        const x = Math.random() * 256;
+        const y = Math.random() * 256;
+        const v = 212 + Math.floor(Math.random() * 22);
+        g.fillStyle = `rgb(${v},${v - 2},${v - 8})`;
+        g.fillRect(x, y, 2, 2);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(3, 3);
+      return tex;
+    }
+
+    // Dynamic Circular OLED Display Texture
+    const oledCanvas = document.createElement('canvas');
+    oledCanvas.width = 256;
+    oledCanvas.height = 256;
+    const oledCtx = oledCanvas.getContext('2d');
+    const oledTexture = new THREE.CanvasTexture(oledCanvas);
+
+    function updateOledTexture(moistureVal, watering, lang) {
+      const ctx = oledCtx;
+      ctx.clearRect(0, 0, 256, 256);
+
+      // Deep OLED glass black background
+      ctx.fillStyle = '#090A0C';
+      ctx.beginPath();
+      ctx.arc(128, 128, 124, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Subtle bezel hairline
+      ctx.strokeStyle = '#27292E';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(128, 128, 120, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Status color logic (No emojis or emotional faces)
+      let arcColor = '#22C55E'; // Healthy green
+      if (watering) {
+        arcColor = '#38BDF8'; // Active irrigation sky blue
+      } else if (moistureVal <= 20) {
+        arcColor = '#F59E0B'; // Dryness warning amber
+      }
+
+      // Background track arc
+      ctx.strokeStyle = '#1F2228';
+      ctx.lineWidth = 10;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(128, 128, 96, Math.PI * 0.75, Math.PI * 2.25);
+      ctx.stroke();
+
+      // Active moisture arc
+      const pct = Math.max(0, Math.min(1, moistureVal / 100));
+      const endAngle = Math.PI * 0.75 + pct * (Math.PI * 1.5);
+      ctx.strokeStyle = arcColor;
+      ctx.lineWidth = 10;
+      ctx.beginPath();
+      ctx.arc(128, 128, 96, Math.PI * 0.75, endAngle);
+      ctx.stroke();
+
+      // Primary Numerical Readout
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 58px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`${Math.round(moistureVal)}%`, 128, 122);
+
+      // Architectural Label Below
+      ctx.fillStyle = arcColor;
+      ctx.font = '600 16px "JetBrains Mono", monospace';
+      const label = watering
+        ? (lang === 'tr' ? 'SULANIYOR' : 'WATERING')
+        : (lang === 'tr' ? 'NEM' : 'MOISTURE');
+      ctx.fillText(label, 128, 168);
+
+      oledTexture.needsUpdate = true;
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. BUILD 3D ARCHITECTURAL PEDESTAL & SMART PLANTER ASSEMBLY
+    // -------------------------------------------------------------------------
+    // Warm Concrete Pedestal Disc
+    const pedestalTex = createConcretePedestalTexture();
+    const pedestalGeo = new THREE.CylinderGeometry(2.65, 2.75, 0.24, 64);
+    const pedestalMat = new THREE.MeshStandardMaterial({
+      map: pedestalTex,
+      roughness: 0.88,
+      metalness: 0.02
+    });
+    const pedestal = new THREE.Mesh(pedestalGeo, pedestalMat);
+    pedestal.position.y = -0.12;
+    pedestal.receiveShadow = true;
+    scene.add(pedestal);
+
+    // Subtle ground shadow receiver
+    const floorGeo = new THREE.PlaneGeometry(30, 30);
+    const floorMat = new THREE.ShadowMaterial({ opacity: 0.14 });
+    const floor = new THREE.Mesh(floorGeo, floorMat);
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = -0.24;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    // Main Smart Planter Group
+    const planterGroup = new THREE.Group();
+    scene.add(planterGroup);
+
+    const basaltBump = createBasaltBumpTexture();
+    const shellMat = new THREE.MeshStandardMaterial({
+      color: 0x1E2024,
+      roughness: 0.78,
+      metalness: 0.08,
+      bumpMap: basaltBump,
+      bumpScale: 0.008,
+      transparent: true,
+      opacity: 1.0,
+      side: THREE.DoubleSide
+    });
+
+    // Outer Monolithic Cylinder Wall (Open-ended tube with beveled top catchment rim)
+    const potRadius = 1.15;
+    const potHeight = 2.15;
+    const outerWallGeo = new THREE.CylinderGeometry(potRadius, potRadius * 0.96, potHeight, 64, 1, true);
+    const outerWall = new THREE.Mesh(outerWallGeo, shellMat);
+    outerWall.position.y = potHeight / 2;
+    outerWall.castShadow = true;
+    outerWall.receiveShadow = true;
+    planterGroup.add(outerWall);
+
+    // Base Bottom Cap
+    const baseCapGeo = new THREE.CylinderGeometry(potRadius * 0.96, potRadius * 0.96, 0.08, 64);
+    const baseCap = new THREE.Mesh(baseCapGeo, shellMat);
+    baseCap.position.y = 0.04;
+    baseCap.castShadow = true;
+    planterGroup.add(baseCap);
+
+    // Top Beveled Rainwater Catchment Rim
+    const topRimGeo = new THREE.TorusGeometry(potRadius - 0.04, 0.055, 20, 64);
+    const topRim = new THREE.Mesh(topRimGeo, shellMat);
+    topRim.rotation.x = Math.PI / 2;
+    topRim.position.y = potHeight - 0.02;
+    topRim.castShadow = true;
+    planterGroup.add(topRim);
+
+    // Recessed Dark Monocrystalline Photovoltaic Solar Band (Flush along upper rim)
+    const solarBandGeo = new THREE.CylinderGeometry(potRadius + 0.003, potRadius + 0.003, 0.14, 64, 1, true);
+    const solarBandMat = new THREE.MeshStandardMaterial({
+      color: 0x101824,
+      roughness: 0.22,
+      metalness: 0.75,
+      emissive: 0x1e293b,
+      emissiveIntensity: 0.25
+    });
+    const solarBand = new THREE.Mesh(solarBandGeo, solarBandMat);
+    solarBand.position.y = potHeight - 0.18;
+    planterGroup.add(solarBand);
+
+    // Brushed Metallic Copper Waterline Ring (Separates soil chamber & lower reservoir)
+    const reservoirHeight = 0.64;
+    const copperRingGeo = new THREE.CylinderGeometry(potRadius * 0.973, potRadius * 0.973, 0.042, 64, 1, true);
+    const copperMat = new THREE.MeshStandardMaterial({
+      color: 0xC27A56,
+      metalness: 0.88,
+      roughness: 0.24
+    });
+    const copperRing = new THREE.Mesh(copperRingGeo, copperMat);
+    copperRing.position.y = reservoirHeight;
+    planterGroup.add(copperRing);
+
+    // Flush Circular OLED Front Display (Z = +potRadius)
+    const oledBezelGeo = new THREE.CylinderGeometry(0.33, 0.33, 0.03, 48);
+    const oledBezelMat = new THREE.MeshStandardMaterial({ color: 0x111215, roughness: 0.3, metalness: 0.6 });
+    const oledBezel = new THREE.Mesh(oledBezelGeo, oledBezelMat);
+    oledBezel.rotation.x = Math.PI / 2;
+    oledBezel.position.set(0, 1.32, potRadius - 0.012);
+    planterGroup.add(oledBezel);
+
+    const oledScreenGeo = new THREE.CircleGeometry(0.30, 48);
+    const oledScreenMat = new THREE.MeshBasicMaterial({ map: oledTexture });
+    const oledScreen = new THREE.Mesh(oledScreenGeo, oledScreenMat);
+    oledScreen.position.set(0, 1.32, potRadius + 0.005);
+    planterGroup.add(oledScreen);
+
+    // Vertical Translucent Sight-Glass Water Level Window (Right Side X = +potRadius)
+    const sightGlassFrameGeo = new THREE.BoxGeometry(0.04, 0.48, 0.09);
+    const sightGlassFrameMat = new THREE.MeshStandardMaterial({ color: 0x111215, roughness: 0.35, metalness: 0.5 });
+    const sightGlassFrame = new THREE.Mesh(sightGlassFrameGeo, sightGlassFrameMat);
+    sightGlassFrame.position.set(potRadius * 0.965, 0.34, 0);
+    planterGroup.add(sightGlassFrame);
+
+    const sightWaterGeo = new THREE.BoxGeometry(0.046, 0.44, 0.055);
+    const sightWaterMat = new THREE.MeshStandardMaterial({
+      color: 0x38BDF8,
+      emissive: 0x0284C7,
+      emissiveIntensity: 0.35,
+      roughness: 0.15
+    });
+    const sightWaterColumn = new THREE.Mesh(sightWaterGeo, sightWaterMat);
+    sightWaterColumn.position.set(potRadius * 0.968, 0.12, 0);
+    planterGroup.add(sightWaterColumn);
+
+    // Flush Leaf-Health Micro-Camera on Upper Rim
+    const camHousingGeo = new THREE.CylinderGeometry(0.045, 0.055, 0.12, 20);
+    const camHousing = new THREE.Mesh(camHousingGeo, oledBezelMat);
+    camHousing.position.set(-0.78, potHeight + 0.03, 0.55);
+    camHousing.rotation.z = -0.32;
+    camHousing.rotation.x = 0.25;
+    planterGroup.add(camHousing);
+
+    const camLensGeo = new THREE.SphereGeometry(0.026, 16, 16);
+    const camLensMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.08, metalness: 0.9 });
+    const camLens = new THREE.Mesh(camLensGeo, camLensMat);
+    camLens.position.set(-0.75, potHeight + 0.07, 0.53);
+    planterGroup.add(camLens);
+
+    // -------------------------------------------------------------------------
+    // 6. INTERNAL ENGINEERING ARCHITECTURE (VISIBLE IN CUTAWAY VIEW)
+    // -------------------------------------------------------------------------
+    const internalGroup = new THREE.Group();
+    planterGroup.add(internalGroup);
+
+    // Dynamic Soil Bed (Shifts color & roughness between wet dark & dry dusty soil)
+    const soilHeight = 1.32;
+    const soilGeo = new THREE.CylinderGeometry(potRadius * 0.93, potRadius * 0.91, soilHeight, 48);
+    const soilMat = new THREE.MeshStandardMaterial({
+      color: 0x2B2118,
+      roughness: 0.72,
+      bumpMap: basaltBump,
+      bumpScale: 0.02
+    });
+    const soilMesh = new THREE.Mesh(soilGeo, soilMat);
+    soilMesh.position.y = reservoirHeight + soilHeight / 2 + 0.02;
+    soilMesh.receiveShadow = true;
+    internalGroup.add(soilMesh);
+
+    // Divider Plate between Soil Chamber & Lower Water Reservoir
+    const dividerGeo = new THREE.CylinderGeometry(potRadius * 0.94, potRadius * 0.94, 0.04, 48);
+    const dividerMat = new THREE.MeshStandardMaterial({ color: 0x2B2E36, roughness: 0.5, metalness: 0.3 });
+    const dividerPlate = new THREE.Mesh(dividerGeo, dividerMat);
+    dividerPlate.position.y = reservoirHeight;
+    internalGroup.add(dividerPlate);
+
+    // 3D Internal Reservoir Water Volume
+    const innerWaterGeo = new THREE.CylinderGeometry(potRadius * 0.91, potRadius * 0.89, reservoirHeight - 0.08, 48);
+    const innerWaterMat = new THREE.MeshStandardMaterial({
+      color: 0x38BDF8,
+      transparent: true,
+      opacity: 0.68,
+      roughness: 0.12,
+      metalness: 0.1
+    });
+    const innerWaterMesh = new THREE.Mesh(innerWaterGeo, innerWaterMat);
+    innerWaterMesh.position.y = (reservoirHeight - 0.08) / 2 + 0.04;
+    internalGroup.add(innerWaterMesh);
+
+    // Rainwater Downspout Channel (Left Side Wall)
+    const downspoutGeo = new THREE.CylinderGeometry(0.032, 0.032, potHeight - 0.25, 16);
+    const pipeMat = new THREE.MeshStandardMaterial({ color: 0x64748B, roughness: 0.3, metalness: 0.6 });
+    const downspout = new THREE.Mesh(downspoutGeo, pipeMat);
+    downspout.position.set(-potRadius * 0.86, potHeight / 2, 0);
+    internalGroup.add(downspout);
+
+    // Safety Overflow Drain Pipe (Prevents Root Rot when reservoir hits 100%)
+    const overflowGeo = new THREE.CylinderGeometry(0.024, 0.024, 0.22, 12);
+    const overflowPipe = new THREE.Mesh(overflowGeo, copperMat);
+    overflowPipe.position.set(-potRadius * 0.94, reservoirHeight - 0.08, 0.25);
+    overflowPipe.rotation.z = Math.PI / 2.6;
+    internalGroup.add(overflowPipe);
+
+    // Internal Micro-Pump Unit at Bottom of Reservoir
+    const pumpGeo = new THREE.BoxGeometry(0.24, 0.18, 0.22);
+    const pumpMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.4, metalness: 0.5 });
+    const microPump = new THREE.Mesh(pumpGeo, pumpMat);
+    microPump.position.set(0.36, 0.14, 0);
+    internalGroup.add(microPump);
+
+    // Capillary Irrigation Tube from Micro-Pump up into Root Zone
+    const feedTubeGeo = new THREE.CylinderGeometry(0.022, 0.022, 1.55, 12);
+    const feedTube = new THREE.Mesh(feedTubeGeo, pipeMat);
+    feedTube.position.set(0.36, 0.95, 0);
+    internalGroup.add(feedTube);
+
+    // Capacitive Soil Moisture & NPK Sensor Probe
+    const probeGeo = new THREE.BoxGeometry(0.04, 0.95, 0.08);
+    const probeMat = new THREE.MeshStandardMaterial({ color: 0xB87352, roughness: 0.3, metalness: 0.8 });
+    const sensorProbe = new THREE.Mesh(probeGeo, probeMat);
+    sensorProbe.position.set(-0.38, 1.48, 0.15);
+    internalGroup.add(sensorProbe);
+
+    // -------------------------------------------------------------------------
+    // 7. 4 REALISTIC 3D BOTANICAL PLANT MODELS
+    // -------------------------------------------------------------------------
+    const plantAnchor = new THREE.Group();
+    plantAnchor.position.y = potHeight - 0.16;
+    planterGroup.add(plantAnchor);
+
+    const plantModels = {
+      basil: new THREE.Group(),
+      orchid: new THREE.Group(),
+      monstera: new THREE.Group(),
+      cactus: new THREE.Group()
+    };
+
+    const basilLeafGroups = [];
+
+    // 7A. Sweet Basil (Fesleğen) — Curved multi-stem leaves that physically droop when dry
+    (function buildBasil() {
+      const stemMat = new THREE.MeshStandardMaterial({ color: 0x3A6B35, roughness: 0.65 });
+      const leafMat = new THREE.MeshStandardMaterial({
+        color: 0x2D6A3E,
+        roughness: 0.42,
+        side: THREE.DoubleSide
+      });
+
+      const stemConfigs = [
+        { x: 0, z: 0, h: 1.15, tiltX: 0.04, tiltZ: -0.03 },
+        { x: -0.26, z: 0.14, h: 0.92, tiltX: 0.16, tiltZ: 0.22 },
+        { x: 0.25, z: 0.12, h: 0.96, tiltX: 0.14, tiltZ: -0.24 },
+        { x: -0.14, z: -0.24, h: 0.88, tiltX: -0.2, tiltZ: 0.15 },
+        { x: 0.18, z: -0.22, h: 0.85, tiltX: -0.18, tiltZ: -0.16 }
+      ];
+
+      // Cupped leaf geometry
+      const leafShape = new THREE.Shape();
+      leafShape.moveTo(0, 0);
+      leafShape.bezierCurveTo(0.16, 0.08, 0.22, 0.28, 0, 0.44);
+      leafShape.bezierCurveTo(-0.22, 0.28, -0.16, 0.08, 0, 0);
+      const leafGeo = new THREE.ShapeGeometry(leafShape, 12);
+
+      stemConfigs.forEach((sc, idx) => {
+        const stemGroup = new THREE.Group();
+        stemGroup.position.set(sc.x, 0, sc.z);
+        stemGroup.rotation.set(sc.tiltX, idx * 0.8, sc.tiltZ);
+
+        const stalkGeo = new THREE.CylinderGeometry(0.018, 0.028, sc.h, 10);
+        const stalk = new THREE.Mesh(stalkGeo, stemMat);
+        stalk.position.y = sc.h / 2;
+        stalk.castShadow = true;
+        stemGroup.add(stalk);
+
+        // Opposite leaf pairs along stem
+        [0.42, 0.72, 0.96].forEach((ratio, pairIdx) => {
+          [-1, 1].forEach(side => {
+            const pivot = new THREE.Group();
+            pivot.position.set(0, sc.h * ratio, 0);
+            pivot.rotation.y = pairIdx * 1.1 + (side === 1 ? 0 : Math.PI);
+
+            const leafMesh = new THREE.Mesh(leafGeo, leafMat);
+            const scale = (1.05 - pairIdx * 0.18) * (idx === 0 ? 1.1 : 0.95);
+            leafMesh.scale.set(scale, scale, scale);
+            leafMesh.rotation.x = 0.65;
+            leafMesh.castShadow = true;
+            pivot.add(leafMesh);
+
+            stemGroup.add(pivot);
+            basilLeafGroups.push({ pivot, baseRotX: 0.65, leafMat });
+          });
+        });
+
+        plantModels.basil.add(stemGroup);
+      });
+    })();
+
+    // 7B. Phalaenopsis Orchid (Orkide) — Thick basal leaves + arched blossom spike
+    (function buildOrchid() {
+      const baseLeafMat = new THREE.MeshStandardMaterial({ color: 0x245232, roughness: 0.35, side: THREE.DoubleSide });
+      const petalMat = new THREE.MeshStandardMaterial({ color: 0xFAF7F2, roughness: 0.38, side: THREE.DoubleSide });
+      const lipMat = new THREE.MeshStandardMaterial({ color: 0xB85D78, roughness: 0.4 });
+
+      // 4 Thick basal leaves
+      for (let i = 0; i < 4; i++) {
+        const lGeo = new THREE.PlaneGeometry(0.32, 0.78, 4, 8);
+        const pos = lGeo.attributes.position;
+        for (let k = 0; k < pos.count; k++) {
+          const y = pos.getY(k) + 0.39;
+          pos.setZ(k, -Math.pow(y, 2) * 0.35);
+        }
+        lGeo.computeVertexNormals();
+        const leaf = new THREE.Mesh(lGeo, baseLeafMat);
+        leaf.rotation.y = (i * Math.PI) / 2 + 0.3;
+        leaf.rotation.x = 0.75;
+        leaf.position.y = 0.08;
+        leaf.castShadow = true;
+        plantModels.orchid.add(leaf);
+      }
+
+      // Arched flower spike via CatmullRomCurve3
+      const curve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, 0, 0),
+        new THREE.Vector3(0.08, 0.65, 0.05),
+        new THREE.Vector3(0.32, 1.25, 0.14),
+        new THREE.Vector3(0.68, 1.38, 0.22),
+        new THREE.Vector3(0.95, 1.18, 0.28)
+      ]);
+      const spikeGeo = new THREE.TubeGeometry(curve, 24, 0.02, 8, false);
+      const spike = new THREE.Mesh(spikeGeo, baseLeafMat);
+      spike.castShadow = true;
+      plantModels.orchid.add(spike);
+
+      // 4 Orchid Blossoms along upper arch
+      [0.58, 0.72, 0.86, 0.98].forEach(t => {
+        const pt = curve.getPoint(t);
+        const blossom = new THREE.Group();
+        blossom.position.copy(pt);
+        blossom.lookAt(pt.x + 0.3, pt.y - 0.1, pt.z + 1.0);
+
+        for (let p = 0; p < 5; p++) {
+          const ang = (p * Math.PI * 2) / 5;
+          const pGeo = new THREE.CircleGeometry(0.11, 16);
+          const petal = new THREE.Mesh(pGeo, petalMat);
+          petal.position.set(Math.cos(ang) * 0.09, Math.sin(ang) * 0.09, 0);
+          petal.castShadow = true;
+          blossom.add(petal);
+        }
+        const center = new THREE.Mesh(new THREE.SphereGeometry(0.042, 12, 12), lipMat);
+        center.position.z = 0.02;
+        blossom.add(center);
+        plantModels.orchid.add(blossom);
+      });
+    })();
+
+    // 7C. Monstera Deliciosa — Broad tropical heart leaves on arching petioles
+    (function buildMonstera() {
+      const mLeafMat = new THREE.MeshStandardMaterial({ color: 0x265938, roughness: 0.36, side: THREE.DoubleSide });
+      const shape = new THREE.Shape();
+      shape.moveTo(0, 0);
+      shape.bezierCurveTo(0.38, 0.06, 0.48, 0.55, 0, 0.78);
+      shape.bezierCurveTo(-0.48, 0.55, -0.38, 0.06, 0, 0);
+      const geo = new THREE.ShapeGeometry(shape, 16);
+
+      const stems = [
+        { rx: 0.35, ry: 0.2, rz: 0.38, h: 1.05, s: 1.0 },
+        { rx: 0.25, ry: 2.3, rz: -0.35, h: 1.15, s: 1.1 },
+        { rx: -0.3, ry: 4.1, rz: 0.28, h: 0.95, s: 0.92 },
+        { rx: 0.1, ry: 1.2, rz: -0.1, h: 1.32, s: 1.15 }
+      ];
+
+      stems.forEach(st => {
+        const g = new THREE.Group();
+        g.rotation.set(st.rx, st.ry, st.rz);
+        const petiole = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.032, st.h, 10), mLeafMat);
+        petiole.position.y = st.h / 2;
+        petiole.castShadow = true;
+        g.add(petiole);
+
+        const blade = new THREE.Mesh(geo, mLeafMat);
+        blade.position.y = st.h;
+        blade.rotation.x = 0.85;
+        blade.scale.set(st.s, st.s, st.s);
+        blade.castShadow = true;
+        g.add(blade);
+        plantModels.monstera.add(g);
+      });
+    })();
+
+    // 7D. Golden Barrel Cactus (Kaktüs) — Ribbed succulent sphere biomimicry
+    (function buildCactus() {
+      const cGeo = new THREE.SphereGeometry(0.62, 36, 28);
+      const pos = cGeo.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i);
+        const y = pos.getY(i);
+        const z = pos.getZ(i);
+        const angle = Math.atan2(z, x);
+        const rib = 1 + 0.075 * Math.cos(angle * 18);
+        pos.setX(i, x * rib);
+        pos.setZ(i, z * rib);
+        pos.setY(i, y * 0.92);
+      }
+      cGeo.computeVertexNormals();
+      const cMat = new THREE.MeshStandardMaterial({ color: 0x3C6E47, roughness: 0.58 });
+      const body = new THREE.Mesh(cGeo, cMat);
+      body.position.y = 0.44;
+      body.castShadow = true;
+      plantModels.cactus.add(body);
+
+      // Crown flower bud
+      const crown = new THREE.Mesh(
+        new THREE.ConeGeometry(0.11, 0.18, 12),
+        new THREE.MeshStandardMaterial({ color: 0xD9A036, roughness: 0.4 })
+      );
+      crown.position.y = 1.02;
+      plantModels.cactus.add(crown);
+    })();
+
+    Object.entries(plantModels).forEach(([key, group]) => {
+      group.visible = (key === activePotId);
+      plantAnchor.add(group);
+    });
+
+    // -------------------------------------------------------------------------
+    // 8. 3D PARTICLE SYSTEMS (RAIN STREAKS & INTERNAL IRRIGATION DROPLETS)
+    // -------------------------------------------------------------------------
+    const rainGroup = new THREE.Group();
+    scene.add(rainGroup);
+    const rainMat = new THREE.MeshBasicMaterial({ color: 0x7DD3FC, transparent: true, opacity: 0.65 });
+    const rainGeo = new THREE.CylinderGeometry(0.008, 0.008, 0.35, 6);
+    const rainMeshes = [];
+    for (let i = 0; i < 65; i++) {
+      const m = new THREE.Mesh(rainGeo, rainMat);
+      m.position.set((Math.random() - 0.5) * 4.2, 2 + Math.random() * 4, (Math.random() - 0.5) * 4.2);
+      m.rotation.z = 0.18;
+      m.visible = false;
+      rainGroup.add(m);
+      rainMeshes.push(m);
+    }
+
+    // Internal Irrigation Water Droplets rising through feed tube
+    const irrigationGroup = new THREE.Group();
+    internalGroup.add(irrigationGroup);
+    const dropMat = new THREE.MeshBasicMaterial({ color: 0x38BDF8 });
+    const dropGeo = new THREE.SphereGeometry(0.032, 10, 10);
+    const irrigationDrops = [];
+    for (let i = 0; i < 12; i++) {
+      const d = new THREE.Mesh(dropGeo, dropMat);
+      d.position.set(0.36, 0.2 + i * 0.12, 0);
+      d.visible = false;
+      irrigationGroup.add(d);
+      irrigationDrops.push(d);
+    }
+
+    // -------------------------------------------------------------------------
+    // 9. INTERACTIVE CONTROLS & BI-DIRECTIONAL APP SYNC
+    // -------------------------------------------------------------------------
     let toastTimer;
-    function showToast(msgEn, msgTr, icon = '✓') {
-      const banner = document.getElementById('toastBanner');
-      document.getElementById('toastMessage').textContent = currentLang === 'en' ? msgEn : msgTr;
-      document.getElementById('toastIcon').textContent = icon;
-      banner.classList.remove('opacity-0', 'translate-y-4');
+    function notify(trMsg, enMsg) {
+      const el = document.getElementById('statusToast');
+      document.getElementById('statusToastText').textContent = currentLang === 'tr' ? trMsg : enMsg;
+      el.classList.remove('opacity-0', 'translate-y-3');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        banner.classList.add('opacity-0', 'translate-y-4');
-      }, 3200);
+      toastTimer = setTimeout(() => el.classList.add('opacity-0', 'translate-y-3'), 3200);
     }
 
-    // Add Smart Feed Item
-    function pushNotification(type, en, tr) {
-      const now = new Date();
-      const timeStr = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
-      notifications.unshift({ time: timeStr, type, en, tr });
-      if (notifications.length > 6) notifications.pop();
-      renderNotifications();
+    function pushEventLog(tr, en) {
+      const d = new Date();
+      const tStr = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      eventLogs.unshift({ time: tStr, tr, en });
+      if (eventLogs.length > 6) eventLogs.pop();
+      renderEventLogs();
     }
 
-    // Language Switcher
+    function renderEventLogs() {
+      const list = document.getElementById('eventLogList');
+      list.innerHTML = eventLogs.map(item => `
+        <div class="flex items-start gap-2 text-[11px] bg-subtle border border-hairline rounded-lg px-2.5 py-1.5">
+          <span class="font-mono text-muted shrink-0">${item.time}</span>
+          <span class="text-charcoal leading-snug">${currentLang === 'tr' ? item.tr : item.en}</span>
+        </div>
+      `).join('');
+    }
+
     function setLanguage(lang) {
       currentLang = lang;
       document.documentElement.lang = lang;
+      document.getElementById('langBtnTR').className = lang === 'tr'
+        ? 'px-2.5 py-1 rounded-md text-xs font-mono font-semibold bg-charcoal text-white transition'
+        : 'px-2.5 py-1 rounded-md text-xs font-mono font-semibold text-muted hover:text-charcoal transition';
+      document.getElementById('langBtnEN').className = lang === 'en'
+        ? 'px-2.5 py-1 rounded-md text-xs font-mono font-semibold bg-charcoal text-white transition'
+        : 'px-2.5 py-1 rounded-md text-xs font-mono font-semibold text-muted hover:text-charcoal transition';
 
-      // Toggle buttons style
-      const btnEN = document.getElementById('btnLangEN');
-      const btnTR = document.getElementById('btnLangTR');
-      if (lang === 'en') {
-        btnEN.className = 'px-2.5 py-1 rounded-lg text-xs font-bold transition bg-copper text-white';
-        btnTR.className = 'px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white';
-      } else {
-        btnTR.className = 'px-2.5 py-1 rounded-lg text-xs font-bold transition bg-copper text-white';
-        btnEN.className = 'px-2.5 py-1 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white';
-      }
-
-      // Translate static [data-i18n] elements
       document.querySelectorAll('[data-i18n]').forEach(el => {
         const key = el.getAttribute('data-i18n');
-        if (i18n[lang][key]) {
-          el.textContent = i18n[lang][key];
-        }
+        if (dict[lang][key]) el.textContent = dict[lang][key];
       });
 
-      syncUI();
+      syncAllUI();
     }
 
-    // Mobile Tab Switcher
-    function switchMobileView(view) {
-      const panelTwin = document.getElementById('panelTwin');
-      const panelApp = document.getElementById('panelApp');
-      const tabTwin = document.getElementById('mobileTabTwin');
-      const tabApp = document.getElementById('mobileTabApp');
+    function switchMobileTab(tab) {
+      const s3d = document.getElementById('stage3D');
+      const sApp = document.getElementById('panelApp');
+      const b3d = document.getElementById('mobTab3D');
+      const bApp = document.getElementById('mobTabApp');
 
-      if (view === 'twin') {
-        panelTwin.classList.remove('hidden');
-        panelApp.classList.add('hidden');
-        tabTwin.className = 'py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 bg-surfaceLight text-white border border-copper/40 shadow-sm transition';
-        tabApp.className = 'py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 text-slate-400 hover:text-white transition';
+      if (tab === '3d') {
+        s3d.classList.remove('hidden');
+        sApp.classList.add('hidden');
+        b3d.className = 'py-1.5 px-3 rounded-md text-xs font-medium bg-charcoal text-white transition';
+        bApp.className = 'py-1.5 px-3 rounded-md text-xs font-medium text-muted hover:text-charcoal transition';
       } else {
-        panelTwin.classList.add('hidden');
-        panelApp.classList.remove('hidden');
-        panelApp.classList.add('flex');
-        tabApp.className = 'py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 bg-surfaceLight text-white border border-emeraldStatus/40 shadow-sm transition';
-        tabTwin.className = 'py-2 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 text-slate-400 hover:text-white transition';
+        s3d.classList.add('hidden');
+        sApp.classList.remove('hidden');
+        sApp.classList.add('flex');
+        bApp.className = 'py-1.5 px-3 rounded-md text-xs font-medium bg-charcoal text-white transition';
+        b3d.className = 'py-1.5 px-3 rounded-md text-xs font-medium text-muted hover:text-charcoal transition';
       }
     }
 
-    // Render Plant SVG Graphic based on active species & hydration
-    function renderPlantGraphic(pot) {
-      const container = document.getElementById('plantGraphicContainer');
-      const isWilted = pot.moisture <= pot.threshold;
-      const droopClass = isWilted ? 'rotate-6 scale-95 opacity-85' : 'rotate-0 scale-100';
+    function resetCameraView() {
+      camera.position.copy(defaultCamPos);
+      controls.target.copy(defaultTarget);
+      controls.update();
+    }
 
-      if (pot.plantType === 'basil') {
-        container.innerHTML = `
-          <svg class="w-36 h-24 transition-all duration-500 ${droopClass}" viewBox="0 0 160 100" fill="none">
-            <path d="M80 95V42" stroke="#15803d" stroke-width="4" stroke-linecap="round"/>
-            <path d="M80 72C62 65 48 70 44 82C58 86 72 80 80 72Z" fill="${isWilted ? '#d97706' : '#10b981'}"/>
-            <path d="M80 65C98 58 112 63 116 75C102 79 88 73 80 65Z" fill="${isWilted ? '#f59e0b' : '#059669'}"/>
-            <path d="M80 48C58 36 42 42 38 56C54 62 70 56 80 48Z" fill="${isWilted ? '#f59e0b' : '#34d399'}"/>
-            <path d="M80 45C102 33 118 39 122 53C106 59 90 53 80 45Z" fill="${isWilted ? '#d97706' : '#10b981'}"/>
-            <path d="M80 35C70 18 80 8 80 8C80 8 90 18 80 35Z" fill="#34d399"/>
-          </svg>`;
-      } else if (pot.plantType === 'orchid') {
-        container.innerHTML = `
-          <svg class="w-36 h-24 transition-all duration-500 ${droopClass}" viewBox="0 0 160 100" fill="none">
-            <path d="M80 95C80 65 92 40 105 22" stroke="#15803d" stroke-width="3.5" stroke-linecap="round"/>
-            <ellipse cx="62" cy="84" rx="22" ry="8" transform="rotate(-15 62 84)" fill="#059669"/>
-            <ellipse cx="98" cy="84" rx="22" ry="8" transform="rotate(15 98 84)" fill="#10b981"/>
-            <circle cx="105" cy="24" r="10" fill="#f472b6"/>
-            <circle cx="105" cy="24" r="4" fill="#fdf2f8"/>
-            <circle cx="94" cy="40" r="9" fill="#ec4899"/>
-            <circle cx="94" cy="40" r="3.5" fill="#fdf2f8"/>
-          </svg>`;
+    function toggleCutaway() {
+      cutawayEnabled = !cutawayEnabled;
+      const btn = document.getElementById('btnCutaway');
+      const legend = document.getElementById('cutawayLegend');
+      if (cutawayEnabled) {
+        btn.classList.add('border-charcoal', 'bg-charcoal', 'text-white');
+        btn.classList.remove('bg-subtle', 'text-charcoal');
+        legend.classList.remove('hidden');
+        notify('Kesit görünümü açıldı: İç kanallar ve rezervuar aktif.', 'Cutaway view enabled: Internal channels and reservoir visible.');
       } else {
-        container.innerHTML = `
-          <svg class="w-36 h-24 transition-all duration-500" viewBox="0 0 160 100" fill="none">
-            <rect x="66" y="26" width="28" height="68" rx="14" fill="#10b981"/>
-            <path d="M66 56H54C49 56 46 52 46 47V38" stroke="#059669" stroke-width="9" stroke-linecap="round"/>
-            <path d="M94 48H106C111 48 114 44 114 39V32" stroke="#059669" stroke-width="9" stroke-linecap="round"/>
-            <circle cx="80" cy="24" r="5" fill="#f59e0b"/>
-          </svg>`;
+        btn.classList.remove('border-charcoal', 'bg-charcoal', 'text-white');
+        btn.classList.add('bg-subtle', 'text-charcoal');
+        legend.classList.add('hidden');
       }
     }
 
-    // Select Active Pot
     function selectPot(potId) {
       activePotId = potId;
-      ['basil', 'orchid', 'cactus'].forEach(id => {
-        const tab = document.getElementById(`potTab-${id}`);
-        if (id === potId) {
-          tab.className = 'p-3 rounded-2xl border text-left transition active:scale-95 bg-surfaceLight border-copper shadow-md';
-        } else {
-          tab.className = 'p-3 rounded-2xl border border-slate-800 bg-[#12161b] hover:bg-surfaceLight text-left transition active:scale-95';
-        }
+      Object.keys(plantModels).forEach(k => {
+        plantModels[k].visible = (k === potId);
+        const btn = document.getElementById(`potBtn-${k}`);
+        btn.className = k === potId
+          ? 'p-2.5 rounded-xl border border-charcoal bg-subtle text-left transition'
+          : 'p-2.5 rounded-xl border border-hairline bg-surface hover:bg-subtle text-left transition';
       });
-      syncUI();
+      syncAllUI();
     }
 
-    // Core Autonomous Watering Loop
-    function executeAutonomousWatering(reasonEn, reasonTr) {
-      if (isWatering) return;
+    function updateSunlight(val) {
+      sunlightPct = parseInt(val, 10);
+      const watts = ((sunlightPct / 100) * 2.4).toFixed(1);
+      document.getElementById('solarWattDisplay').textContent = `${sunlightPct}% • ${watts}W`;
+      keySunLight.intensity = 0.45 + (sunlightPct / 100) * 1.45;
+      solarBandMat.emissiveIntensity = 0.1 + (sunlightPct / 100) * 0.45;
+    }
+
+    let rainTimer;
+    function triggerRainSimulation() {
+      if (isRaining) return;
+      isRaining = true;
+      rainMeshes.forEach(m => m.visible = true);
       const pot = pots[activePotId];
-      if (pot.reservoir < 5) {
-        showToast("Reservoir empty! Use Rain or Top-Fill.", "Su haznesi boş! Yağmur veya Manuel Dolum kullanın.", "⚠️");
-        return;
-      }
 
-      isWatering = true;
-      pushNotification("sky", reasonEn, reasonTr);
-      showToast(reasonEn, reasonTr, "💧");
-      syncUI();
+      notify('Yağmur simülasyonu başlatıldı: Üst kanal hazneyi dolduruyor.', 'Rain simulation active: Top rim filling lower reservoir.');
+      pushEventLog('Yağmur hasadı başladı: Su seviyesi yükseliyor.', 'Rainwater harvesting active: Reservoir level rising.');
+      syncAllUI();
 
-      const interval = setInterval(() => {
-        if (pot.moisture >= pot.target || pot.reservoir <= 3) {
-          clearInterval(interval);
-          isWatering = false;
-          pot.history[pot.history.length - 1] = pot.moisture;
-          pushNotification("emerald", `Target moisture (${pot.moisture}%) reached. Micro-pump stopped.`, `Hedef neme (%${pot.moisture}) ulaşıldı. Pompa durdu.`);
-          syncUI();
+      clearInterval(rainTimer);
+      rainTimer = setInterval(() => {
+        if (pot.reservoir >= 100) {
+          pot.reservoir = 100;
+          clearInterval(rainTimer);
+          isRaining = false;
+          rainMeshes.forEach(m => m.visible = false);
+          pushEventLog('Hazne %100 doldu: Güvenli taşma borusu fazla suyu tahliye etti.', 'Reservoir reached 100%: Safety overflow pipe prevented root rot.');
+          notify('Hazne %100 doldu. Taşma koruması devrede.', 'Reservoir full (100%). Overflow protection active.');
+          syncAllUI();
         } else {
-          pot.moisture = Math.min(pot.target, pot.moisture + 6);
-          pot.reservoir = Math.max(0, pot.reservoir - 2);
-          syncUI();
+          pot.reservoir = Math.min(100, pot.reservoir + 4);
+          syncAllUI();
         }
       }, 320);
     }
 
-    // Simulator Action 1: Fast-Forward Dryness
-    function simulateDryness() {
-      const pot = pots[activePotId];
-      pot.moisture = Math.max(8, pot.threshold - 6);
-      pot.history[pot.history.length - 1] = pot.moisture;
-      syncUI();
-
-      const msgEn = `Dryness detected (${pot.moisture}%)! Auto-watering triggered.`;
-      const msgTr = `Kuruluk tespit edildi (%${pot.moisture})! Otonom sulama başladı.`;
-      setTimeout(() => {
-        executeAutonomousWatering(msgEn, msgTr);
-      }, 750);
-    }
-
-    // Simulator Action 2: Simulate Rain
-    function simulateRain() {
-      const rainOverlay = document.getElementById('rainOverlay');
-      rainOverlay.classList.remove('hidden');
-      const pot = pots[activePotId];
-
-      let overflowTriggered = false;
-      if (pot.reservoir >= 95) {
-        overflowTriggered = true;
-      }
-      pot.reservoir = Math.min(100, pot.reservoir + 18);
-
-      const overflowEl = document.getElementById('overflowIndicator');
-      if (overflowTriggered || pot.reservoir === 100) {
-        overflowEl.textContent = i18n[currentLang].overflowActive;
-        overflowEl.className = "text-sky-400 font-mono text-[10px]";
-      }
-
-      pushNotification("sky", `Rainwater harvested! Reservoir now at ${pot.reservoir}%.`, `Yağmur suyu toplandı! Hazne seviyesi %${pot.reservoir}.`);
-      showToast("Rainwater harvested via top rim!", "Üst kenar kanalı yağmur suyunu hazneye topladı!", "🌧️");
-      syncUI();
-
-      setTimeout(() => {
-        rainOverlay.classList.add('hidden');
-        overflowEl.textContent = i18n[currentLang].overflowSafe;
-        overflowEl.className = "text-emeraldStatus font-mono text-[10px]";
-      }, 2400);
-    }
-
-    // Simulator Action 3: Manual Top-Fill
     function manualTopFill() {
       const pot = pots[activePotId];
       pot.reservoir = 100;
-      pushNotification("emerald", "Indoor manual top-fill completed (100% Reservoir).", "İç mekan manuel su dolumu tamamlandı (%100 Hazne).");
-      showToast("Reservoir refilled manually to 100%.", "Su haznesi üstten manuel olarak %100 dolduruldu.", "🫗");
-      syncUI();
+      pushEventLog('Üst doldurma kanalından hazne %100 tamamlandı.', 'Reservoir manually topped up to 100%.');
+      notify('Su haznesi üstten %100 dolduruldu.', 'Water reservoir filled to 100%.');
+      syncAllUI();
     }
 
-    // Simulator Action 4: Toggle Sun / Night
-    function toggleSunNight() {
-      isDaylight = !isDaylight;
+    function triggerDrynessCycle() {
+      if (isWatering) return;
       const pot = pots[activePotId];
-      if (isDaylight) {
-        pot.battery = Math.min(100, pot.battery + 4);
-        showToast("Daylight active: Solar strip charging battery.", "Gün ışığı aktif: Güneş şeridi bataryayı şarj ediyor.", "☀️");
-      } else {
-        showToast("Night mode: Running on ultra-low power battery.", "Gece modu: Düşük güç tüketimli bataryadan çalışıyor.", "🌙");
-      }
-      syncUI();
-    }
-
-    // Simulator Action 5: Wi-Fi Offline Test
-    function toggleOfflineMode() {
-      isOffline = !isOffline;
-      const offlineBanner = document.getElementById('offlineBanner');
-      const wifiDot = document.getElementById('wifiDot');
-      const wifiLabel = document.getElementById('wifiLabel');
-      const wifiShort = document.getElementById('wifiShort');
-      const offlineBtnPill = document.getElementById('offlineBtnPill');
-
-      if (isOffline) {
-        offlineBanner.classList.remove('hidden');
-        wifiDot.className = 'w-2 h-2 rounded-full bg-amberAlert';
-        wifiLabel.textContent = currentLang === 'en' ? 'Offline (Local MCU)' : 'Çevrimdışı (Yerel Çip)';
-        wifiShort.textContent = 'LOCAL';
-        offlineBtnPill.textContent = 'OFFLINE TEST';
-        offlineBtnPill.className = 'text-[10px] font-mono px-2 py-1 rounded-lg bg-amberAlert/20 text-amberAlert border border-amberAlert/40';
-        pushNotification("amber", "Wi-Fi lost. Switched to 100% local microcontroller autonomy.", "Wi-Fi kesildi. %100 yerel mikroişlemci otonomisine geçildi.");
-        showToast("Wi-Fi Offline! Local watering still works.", "Wi-Fi Kesildi! Yerel sulama otonomisi aktif.", "⚡");
-      } else {
-        offlineBanner.classList.add('hidden');
-        wifiDot.className = 'w-2 h-2 rounded-full bg-emeraldStatus animate-pulse';
-        wifiLabel.textContent = currentLang === 'en' ? 'Wi-Fi Online' : 'Wi-Fi Bağlı';
-        wifiShort.textContent = 'ONLINE';
-        offlineBtnPill.textContent = 'ONLINE';
-        offlineBtnPill.className = 'text-[10px] font-mono px-2 py-1 rounded-lg bg-emeraldStatus/15 text-emeraldStatus border border-emeraldStatus/30';
-        showToast("Cloud sync restored.", "Bulut senkronizasyonu yeniden sağlandı.", "✓");
-      }
-    }
-
-    // Companion App: One-Tap Remote Watering
-    function triggerRemoteWatering() {
-      const pot = pots[activePotId];
-      if (pot.moisture >= 85) {
-        showToast("Soil already saturated. Anti-overwatering guard active.", "Toprak zaten doygun. Aşırı sulama koruması devrede.", "🛡️");
-        return;
-      }
-      pot.target = Math.min(82, pot.moisture + 12);
-      executeAutonomousWatering("Remote one-tap watering started from app.", "Uygulamadan tek dokunuşla uzaktan sulama başlatıldı.");
-    }
-
-    // Companion App: Vacation Mode Rationing Calculator
-    function updateVacationCalculation() {
-      const days = parseInt(document.getElementById('vacationDaysSlider').value, 10);
-      const isEnabled = document.getElementById('vacationToggle').checked;
-      document.getElementById('vacationDaysVal').textContent = days;
-
-      const pot = pots[activePotId];
-      const availableMl = Math.round((pot.reservoir / 100) * 1800);
-      const rationPerDay = isEnabled ? Math.max(8, Math.round(availableMl / days)) : pot.dailyMl;
-      document.getElementById('dailyRationValue').textContent = `${rationPerDay} ml / ${currentLang === 'en' ? 'day' : 'gün'}`;
-
-      const requiredMl = days * (pot.dailyMl * 0.65);
-      let survival = Math.min(99, Math.max(68, Math.round((availableMl / Math.max(1, requiredMl)) * 96)));
-      if (!isEnabled) survival = Math.max(40, survival - 35);
-
-      const probEl = document.getElementById('survivalProbValue');
-      probEl.textContent = `${survival}%`;
-      probEl.className = survival >= 85
-        ? 'text-base font-mono font-extrabold text-emeraldStatus'
-        : 'text-base font-mono font-extrabold text-amberAlert';
-    }
-
-    // Companion App: Leaf Health Camera Scan
-    function runLeafScan() {
-      const laser = document.getElementById('scanLaser');
-      const diagEl = document.getElementById('leafDiagnosisText');
-      const leafSvg = document.getElementById('leafScanSvg');
-
-      laser.classList.remove('hidden');
-      showToast("Scanning leaf surface with micro-camera...", "Mikro kamera ile yaprak yüzeyi taranıyor...", "🔬");
+      pot.moisture = 18;
+      pot.history[6] = 18;
+      syncAllUI();
+      notify('Kuruluk testi: Nem %18 seviyesine düştü, otonom döngü tetikleniyor...', 'Dryness test: Moisture dropped to 18%, triggering autonomous cycle...');
 
       setTimeout(() => {
-        laser.classList.add('hidden');
-        scanToggle = !scanToggle;
-        if (scanToggle) {
-          leafSvg.classList.remove('text-emeraldStatus');
-          leafSvg.classList.add('text-amberAlert');
-          diagEl.className = 'text-xs bg-amberAlert/10 border border-amberAlert/30 rounded-xl px-3 py-2 text-amberAlert font-medium';
-          diagEl.textContent = i18n[currentLang].leafWarningMsg;
-          pushNotification("amber", "Leaf Camera: Early tip yellowing detected. Fertilizer advised.", "Yaprak Kamerası: Uçlarda erken sararma tespit edildi. Gübre önerildi.");
-        } else {
-          leafSvg.classList.remove('text-amberAlert');
-          leafSvg.classList.add('text-emeraldStatus');
-          diagEl.className = 'text-xs bg-[#111519] border border-slate-800 rounded-xl px-3 py-2 text-emeraldStatus font-medium';
-          diagEl.textContent = i18n[currentLang].leafHealthyMsg;
-        }
-      }, 1500);
+        startIrrigationCycle(
+          'Düşük nem (%18) algılandı: Otonom mikro pompa devreye girdi.',
+          'Low moisture (18%) detected: Autonomous micro-pump activated.'
+        );
+      }, 1400);
     }
 
-    // Render 7-Day Moisture Chart
-    function renderMoistureChart(pot) {
-      const container = document.getElementById('moistureChartBars');
-      const daysLabels = currentLang === 'en'
-        ? ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Now']
-        : ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Şuan'];
-
-      const avg = Math.round(pot.history.reduce((a, b) => a + b, 0) / pot.history.length);
-      document.getElementById('chartAvgBadge').textContent = `${currentLang === 'en' ? 'AVG' : 'ORT'} ${avg}%`;
-
-      container.innerHTML = pot.history.map((val, idx) => {
-        const isLow = val <= pot.threshold;
-        const barColor = isLow ? 'bg-amberAlert' : (idx === 6 ? 'bg-copperLight' : 'bg-emeraldStatus');
-        return `
-          <div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
-            <span class="text-[9px] font-mono text-slate-400">${val}%</span>
-            <div class="w-full max-w-[26px] rounded-t-lg ${barColor} transition-all duration-500" style="height: ${Math.max(14, val)}%;"></div>
-            <span class="text-[10px] text-slate-500 font-medium">${daysLabels[idx]}</span>
-          </div>
-        `;
-      }).join('');
-    }
-
-    // Render Notifications Feed
-    function renderNotifications() {
-      const list = document.getElementById('notificationsList');
-      document.getElementById('notifCountBadge').textContent = `${notifications.length} ${currentLang === 'en' ? 'LIVE' : 'CANLI'}`;
-
-      list.innerHTML = notifications.map(item => {
-        const dotColor = item.type === 'emerald' ? 'bg-emeraldStatus' : (item.type === 'sky' ? 'bg-sky-400' : 'bg-amberAlert');
-        return `
-          <div class="p-2.5 rounded-xl bg-[#111519] border border-slate-800/90 flex items-start gap-2">
-            <span class="w-2 h-2 rounded-full ${dotColor} mt-1 shrink-0"></span>
-            <div class="flex-1">
-              <p class="text-slate-200 leading-snug">${currentLang === 'en' ? item.en : item.tr}</p>
-              <span class="text-[10px] font-mono text-slate-500">${item.time}</span>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    // Modal Controls
-    function openPlantGuideModal() {
-      document.getElementById('plantGuideModal').classList.remove('hidden');
-    }
-    function closePlantGuideModal() {
-      document.getElementById('plantGuideModal').classList.add('hidden');
-    }
-
-    // Master Synchronizer: Keeps Hardware Digital Twin & Companion App 100% in sync
-    function syncUI() {
+    function triggerRemoteWatering() {
       const pot = pots[activePotId];
-      const isLow = pot.moisture <= pot.threshold;
+      if (pot.moisture >= pot.targetMoisture + 6) {
+        notify('Aşırı sulama koruması: Toprak nemi zaten ideal seviyede.', 'Anti-overwatering guard: Soil moisture already optimal.');
+        return;
+      }
+      startIrrigationCycle(
+        'Smart Planter OS üzerinden uzaktan sulama başlatıldı.',
+        'Remote watering initiated via Smart Planter OS.'
+      );
+    }
 
-      // 1. Sync OLED Screen on Hardware Twin
-      const oledScreen = document.getElementById('oledScreen');
-      const oledTag = document.getElementById('oledStatusTag');
-      const oledVal = document.getElementById('oledMainValue');
-      const oledSub = document.getElementById('oledSubLabel');
-      const pumpDroplets = document.getElementById('pumpDroplets');
-      const btnWaterNow = document.getElementById('btnWaterNow');
-      const btnWaterNowText = document.getElementById('btnWaterNowText');
-
-      if (isWatering) {
-        oledScreen.className = 'w-32 h-32 rounded-full bg-[#07090b] border-[3px] border-sky-400 oled-glow-blue flex flex-col items-center justify-center text-center p-2 transition-all duration-300 my-auto';
-        oledTag.className = 'text-[10px] font-mono uppercase tracking-wider text-sky-400 font-bold animate-pulse';
-        oledTag.textContent = 'PUMP ON';
-        oledVal.textContent = `${pot.moisture}%`;
-        oledSub.textContent = i18n[currentLang].oledWatering;
-        pumpDroplets.classList.remove('hidden');
-        btnWaterNowText.textContent = i18n[currentLang].btnWateringNow;
-      } else if (isLow) {
-        oledScreen.className = 'w-32 h-32 rounded-full bg-[#07090b] border-[3px] border-amberAlert oled-glow-amber flex flex-col items-center justify-center text-center p-2 transition-all duration-300 my-auto';
-        oledTag.className = 'text-[10px] font-mono uppercase tracking-wider text-amberAlert font-bold';
-        oledTag.textContent = i18n[currentLang].oledLow;
-        oledVal.textContent = `${pot.moisture}%`;
-        oledSub.textContent = i18n[currentLang].oledMoisture;
-        pumpDroplets.classList.add('hidden');
-        btnWaterNowText.textContent = i18n[currentLang].btnWaterNow;
-      } else {
-        oledScreen.className = 'w-32 h-32 rounded-full bg-[#07090b] border-[3px] border-emeraldStatus oled-glow-green flex flex-col items-center justify-center text-center p-2 transition-all duration-300 my-auto';
-        oledTag.className = 'text-[10px] font-mono uppercase tracking-wider text-emeraldStatus font-bold';
-        oledTag.textContent = i18n[currentLang].oledOptimal;
-        oledVal.textContent = `${pot.moisture}%`;
-        oledSub.textContent = i18n[currentLang].oledMoisture;
-        pumpDroplets.classList.add('hidden');
-        btnWaterNowText.textContent = i18n[currentLang].btnWaterNow;
+    function startIrrigationCycle(trLog, enLog) {
+      if (isWatering) return;
+      const pot = pots[activePotId];
+      if (pot.reservoir <= 5) {
+        notify('Hazne seviyesi yetersiz. Yağmur veya manuel dolum kullanın.', 'Reservoir too low. Trigger rain or manual top-fill.');
+        return;
       }
 
-      // 2. Sync Side Water Gauge & Reservoir Text
-      document.getElementById('sideWaterGaugeFill').style.height = `${pot.reservoir}%`;
-      const liters = ((pot.reservoir / 100) * 1.8).toFixed(1);
-      document.getElementById('hwReservoirText').textContent = `${pot.reservoir}% (${liters}L)`;
+      isWatering = true;
+      irrigationDrops.forEach(d => d.visible = true);
+      pushEventLog(trLog, enLog);
+      syncAllUI();
 
-      // 3. Sync Sun / Night Visuals
-      const sunBadge = document.getElementById('sunNightBadge');
-      const solarStrip = document.getElementById('solarStripVisual');
-      const dashBatterySub = document.getElementById('dashBatterySub');
-      if (isDaylight) {
-        sunBadge.className = 'text-xs font-mono px-2.5 py-1 rounded-xl bg-amberAlert/15 text-amberAlert border border-amberAlert/30 flex items-center gap-1';
-        sunBadge.innerHTML = `☀ <span>${i18n[currentLang].dayMode}</span>`;
-        solarStrip.style.opacity = '1';
-        dashBatterySub.textContent = i18n[currentLang].statusCharging;
-        dashBatterySub.className = 'text-[10px] text-emeraldStatus';
-      } else {
-        sunBadge.className = 'text-xs font-mono px-2.5 py-1 rounded-xl bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 flex items-center gap-1';
-        sunBadge.innerHTML = `🌙 <span>${i18n[currentLang].nightMode}</span>`;
-        solarStrip.style.opacity = '0.25';
-        dashBatterySub.textContent = i18n[currentLang].statusStandby;
-        dashBatterySub.className = 'text-[10px] text-slate-400';
+      const interval = setInterval(() => {
+        if (pot.moisture >= pot.targetMoisture || pot.reservoir <= 2) {
+          clearInterval(interval);
+          isWatering = false;
+          irrigationDrops.forEach(d => d.visible = false);
+          pot.history[6] = pot.moisture;
+          pushEventLog(`Otonom sulama tamamlandı: Nem %${pot.moisture} dengesine ulaştı.`, `Autonomous irrigation complete: Moisture restored to ${pot.moisture}%.`);
+          notify(`Sulama tamamlandı: Toprak nemi %${pot.moisture}.`, `Irrigation complete: Soil moisture at ${pot.moisture}%.`);
+          syncAllUI();
+        } else {
+          pot.moisture = Math.min(pot.targetMoisture, pot.moisture + 4);
+          pot.reservoir = Math.max(0, pot.reservoir - 1);
+          pot.history[6] = pot.moisture;
+          syncAllUI();
+        }
+      }, 260);
+    }
+
+    function runLeafCameraScan() {
+      if (leafScanActive) return;
+      leafScanActive = true;
+      const pot = pots[activePotId];
+      syncAllUI();
+      notify('Mikro yaprak kamerası optik tarama yapıyor...', 'Micro leaf camera running optical scan...');
+
+      setTimeout(() => {
+        leafScanActive = false;
+        pot.leafAlert = !pot.leafAlert;
+        if (pot.leafAlert) {
+          pot.nutrients = Math.max(42, pot.nutrients - 34);
+          pushEventLog('Yaprak kamerası erken kloroz lekesi ve NPK düşüşü tespit etti.', 'Leaf camera detected early chlorosis spot and NPK drop.');
+        } else {
+          pushEventLog('Yaprak kamerası taraması tamamlandı: Yaprak dokusu sağlıklı.', 'Leaf camera scan complete: Foliage tissue healthy.');
+        }
+        syncAllUI();
+      }, 1200);
+    }
+
+    function applyNutrientCare() {
+      const pot = pots[activePotId];
+      pot.nutrients = 92;
+      pot.leafAlert = false;
+      pushEventLog('Organik sıvı besin takviyesi uygulandı (NPK %92).', 'Organic liquid nutrient care applied (NPK 92%).');
+      notify('Besin seviyesi %92 olarak dengelendi.', 'Nutrient level balanced to 92%.');
+      syncAllUI();
+    }
+
+    function recalculateVacation() {
+      const start = new Date(document.getElementById('dateStart').value);
+      const end = new Date(document.getElementById('dateEnd').value);
+      const enabled = document.getElementById('vacEnabled').checked;
+      let days = Math.round((end - start) / (1000 * 60 * 60 * 24));
+      if (isNaN(days) || days < 1) days = 1;
+
+      const pot = pots[activePotId];
+      const tankCapacityMl = Math.round((pot.reservoir / 100) * 1600);
+      const rationMl = enabled ? Math.max(10, Math.round(tankCapacityMl / (days * 1.25))) : pot.dailyMl;
+      const autonomyDays = Math.floor(tankCapacityMl / Math.max(1, rationMl));
+
+      document.getElementById('vacDaysVal').textContent = `${days} ${currentLang === 'tr' ? 'Gün' : 'Days'}`;
+      document.getElementById('vacRationVal').textContent = `${rationMl} ml/${currentLang === 'tr' ? 'gün' : 'day'}`;
+      document.getElementById('vacAutonomyVal').textContent = `${autonomyDays} ${currentLang === 'tr' ? 'Gün' : 'Days'}`;
+    }
+
+    // -------------------------------------------------------------------------
+    // 10. 30-SECOND GUIDED 6-SCENE STORYBOARD DEMO
+    // -------------------------------------------------------------------------
+    let demoActive = false;
+    let demoTimer = null;
+    let demoSec = 0;
+
+    const storyboardSteps = [
+      {
+        at: 0,
+        trTag: 'SAHNE 01 / 06 • SABAH DURUMU',
+        enTag: 'SCENE 01 / 06 • MORNING STATUS',
+        trText: 'Sabah gün ışığı mat koyu gövdeyi aydınlatır. Yuvarlak OLED ekranda yeşil ışıkla %72 nem değeri görünür.',
+        enText: 'Morning light illuminates the matte dark body. The circular OLED screen displays 72% moisture in green.',
+        run: () => {
+          selectPot('basil');
+          if (cutawayEnabled) toggleCutaway();
+          pots.basil.moisture = 72; pots.basil.reservoir = 66;
+          updateSunlight(75); document.getElementById('sunSlider').value = 75;
+          syncAllUI();
+        }
+      },
+      {
+        at: 5,
+        trTag: 'SAHNE 02 / 06 • YAĞMUR HASADI',
+        enTag: 'SCENE 02 / 06 • RAIN HARVESTING',
+        trText: 'Yağmur başladığında üst toplama kanalı suyu alt rezervuara aktarır ve yan seviye göstergesi yükselir.',
+        enText: 'When rain starts, the top catchment rim channels water into the lower reservoir as the side gauge rises.',
+        run: () => {
+          if (!cutawayEnabled) toggleCutaway();
+          triggerRainSimulation();
+        }
+      },
+      {
+        at: 10,
+        trTag: 'SAHNE 03 / 06 • GÜNEŞ VE OTONOM KURTARMA',
+        enTag: 'SCENE 03 / 06 • SOLAR & DRY RECOVERY',
+        trText: 'Güneş şeridi bataryayı besler. Toprak nemi %18 seviyesine düşünce mikro pompa bitkiyi otomatik canlandırır.',
+        enText: 'The solar strip charges the battery. When soil drops to 18%, the micro-pump automatically revives the plant.',
+        run: () => {
+          isRaining = false;
+          rainMeshes.forEach(m => m.visible = false);
+          updateSunlight(95); document.getElementById('sunSlider').value = 95;
+          triggerDrynessCycle();
+        }
+      },
+      {
+        at: 18,
+        trTag: 'SAHNE 04 / 06 • SAĞLIK ASİSTANI',
+        enTag: 'SCENE 04 / 06 • HEALTH SENSORS',
+        trText: 'Yaprak kamerası ve NPK sensörü bitki sağlığını tarar ve Smart Planter OS uygulamasına anlık veri gönderir.',
+        enText: 'The leaf camera and NPK sensor scan foliage health and sync real-time telemetry to Smart Planter OS.',
+        run: () => {
+          if (cutawayEnabled) toggleCutaway();
+          runLeafCameraScan();
+        }
+      },
+      {
+        at: 23,
+        trTag: 'SAHNE 05 / 06 • UZAKTAN KONTROL',
+        enTag: 'SCENE 05 / 06 • REMOTE APP WATERING',
+        trText: 'Kullanıcı mobil uygulama üzerinden besin takviyesi uygular ve tatil modu su oranlamasını aktif tutar.',
+        enText: 'The user applies nutrient care via the mobile app while Vacation Mode maintains micro-rationing.',
+        run: () => {
+          applyNutrientCare();
+        }
+      },
+      {
+        at: 27,
+        trTag: 'SAHNE 06 / 06 • OTONOM DENGE',
+        enTag: 'SCENE 06 / 06 • AUTONOMOUS BALANCE',
+        trText: 'Akıllı Saksı — Kablo veya tahmin karmaşası olmadan doğadan beslenen sürdürülebilir bitki bakımı.',
+        enText: 'Smart Planter — Nature-powered autonomous plant care without cables or guesswork.',
+        run: () => {
+          pots.basil.moisture = 72;
+          syncAllUI();
+        }
       }
+    ];
 
-      // 4. Sync Pot Tab Badges & Dashboard Cards
-      ['basil', 'orchid', 'cactus'].forEach(id => {
-        const p = pots[id];
-        const badge = document.getElementById(`tabMoisture-${id}`);
-        badge.textContent = `${p.moisture}%`;
-        badge.className = p.moisture <= p.threshold
-          ? 'text-xs font-mono font-bold text-amberAlert'
-          : 'text-xs font-mono font-bold text-emeraldStatus';
+    function toggleStoryboard() {
+      if (demoActive) {
+        stopStoryboard();
+        return;
+      }
+      demoActive = true;
+      demoSec = 0;
+      document.getElementById('storyOverlay').classList.remove('hidden');
+      document.getElementById('btnStoryboardText').textContent = dict[currentLang].btnStop;
+
+      let lastIdx = -1;
+      demoTimer = setInterval(() => {
+        if (demoSec >= 30) {
+          stopStoryboard();
+          notify('30 saniyelik tanıtım akışı tamamlandı.', '30-second storyboard sequence completed.');
+          return;
+        }
+        let idx = 0;
+        for (let i = 0; i < storyboardSteps.length; i++) {
+          if (demoSec >= storyboardSteps[i].at) idx = i;
+        }
+        const st = storyboardSteps[idx];
+        if (idx !== lastIdx) {
+          lastIdx = idx;
+          st.run();
+        }
+        document.getElementById('storySceneLabel').textContent = currentLang === 'tr' ? st.trTag : st.enTag;
+        document.getElementById('storySubtitle').textContent = currentLang === 'tr' ? st.trText : st.enText;
+        document.getElementById('storyClock').textContent = `00:${String(Math.floor(demoSec)).padStart(2, '0')} / 00:30`;
+        document.getElementById('storyBar').style.width = `${(demoSec / 30) * 100}%`;
+        demoSec += 0.25;
+      }, 250);
+    }
+
+    function stopStoryboard() {
+      demoActive = false;
+      clearInterval(demoTimer);
+      document.getElementById('storyOverlay').classList.add('hidden');
+      document.getElementById('btnStoryboardText').textContent = dict[currentLang].btnDemo;
+    }
+
+    // -------------------------------------------------------------------------
+    // 11. SYNCHRONIZE ALL UI TELEMETRY & SVG CHART
+    // -------------------------------------------------------------------------
+    function syncAllUI() {
+      const pot = pots[activePotId];
+
+      // Update Pot Selector Badges
+      Object.keys(pots).forEach(k => {
+        const badge = document.getElementById(`potBadge-${k}`);
+        badge.textContent = `${pots[k].moisture}%`;
+        badge.className = pots[k].moisture <= pots[k].minThreshold
+          ? 'text-[11px] font-mono font-semibold text-copper'
+          : 'text-[11px] font-mono font-semibold text-forest';
       });
 
-      const dashMoisture = document.getElementById('dashMoisture');
-      dashMoisture.textContent = `${pot.moisture}%`;
-      dashMoisture.className = isLow
-        ? 'text-lg font-mono font-bold text-amberAlert mt-0.5 block'
-        : 'text-lg font-mono font-bold text-emeraldStatus mt-0.5 block';
-      document.getElementById('dashMoistureStatus').textContent = isLow
-        ? i18n[currentLang].statusLow
-        : i18n[currentLang].statusIdeal;
+      // Update 6-Card Sensor Grid
+      document.getElementById('valMoisture').textContent = `${pot.moisture}%`;
+      document.getElementById('valReservoir').textContent = `${pot.reservoir}%`;
+      document.getElementById('valLight').textContent = `${pot.lightHours}${currentLang === 'tr' ? 's' : 'h'} • ${pot.lux}`;
+      document.getElementById('valNutrients').textContent = `${pot.nutrients}%`;
+      document.getElementById('valBattery').textContent = `${pot.battery}%`;
 
-      document.getElementById('dashReservoir').textContent = `${pot.reservoir}%`;
-      document.getElementById('dashLight').textContent = pot.light;
-      document.getElementById('dashNutrients').textContent = `${pot.nutrients}%`;
-      document.getElementById('dashBattery').textContent = `${pot.battery}%`;
+      const leafEl = document.getElementById('valLeafStatus');
+      if (leafScanActive) {
+        leafEl.textContent = dict[currentLang].leafScanning;
+        leafEl.className = 'text-xs font-semibold text-copper mt-1 block truncate';
+      } else if (pot.leafAlert) {
+        leafEl.textContent = dict[currentLang].leafAlert;
+        leafEl.className = 'text-xs font-semibold text-copper mt-1 block truncate';
+      } else {
+        leafEl.textContent = dict[currentLang].leafHealthy;
+        leafEl.className = 'text-xs font-semibold text-forest mt-1 block truncate';
+      }
 
-      // 5. Render Plant Graphic, Chart, Vacation & Notifications
-      renderPlantGraphic(pot);
-      renderMoistureChart(pot);
-      updateVacationCalculation();
-      renderNotifications();
+      // Remote Water Button Text
+      document.getElementById('btnWaterRemoteText').textContent = isWatering
+        ? dict[currentLang].btnWatering
+        : dict[currentLang].btnWaterNow;
+
+      // 3D Hardware State Callout Pill
+      const hwText = document.getElementById('hwStateText');
+      const hwDot = document.getElementById('hwStateIndicator');
+      if (isWatering) {
+        hwText.textContent = dict[currentLang].stateWatering;
+        hwDot.className = 'w-2 h-2 rounded-full bg-sky-500';
+      } else if (isRaining) {
+        hwText.textContent = dict[currentLang].stateRain;
+        hwDot.className = 'w-2 h-2 rounded-full bg-sky-500';
+      } else if (pot.moisture <= pot.minThreshold) {
+        hwText.textContent = dict[currentLang].stateDry;
+        hwDot.className = 'w-2 h-2 rounded-full bg-amber-500';
+      } else {
+        hwText.textContent = dict[currentLang].stateBalanced;
+        hwDot.className = 'w-2 h-2 rounded-full bg-forest';
+      }
+
+      // Update 7-Day SVG Line Chart
+      const pts = pot.history.map((val, idx) => {
+        const x = 30 + idx * 45;
+        const y = 70 - ((Math.max(10, Math.min(90, val)) - 10) / 80) * 58;
+        return { x, y, val };
+      });
+      const polyStr = pts.map(p => `${p.x},${p.y}`).join(' ');
+      document.getElementById('chartLinePoly').setAttribute('points', polyStr);
+      document.getElementById('chartAreaPoly').setAttribute('points', `30,70 ${polyStr} 300,70`);
+
+      const dotsG = document.getElementById('chartDotsGroup');
+      dotsG.innerHTML = pts.map((p, i) => `
+        <circle cx="${p.x}" cy="${p.y}" r="${i === 6 ? 3.5 : 2.2}" fill="${i === 6 ? '#B87352' : '#2D5A3C'}" />
+      `).join('');
+
+      recalculateVacation();
+      renderEventLogs();
     }
 
-    // Initialize App on Load
+    // -------------------------------------------------------------------------
+    // 12. 60-FPS THREE.JS ANIMATION LOOP
+    // -------------------------------------------------------------------------
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = clock.getDelta();
+      const elapsed = clock.getElapsedTime();
+      const pot = pots[activePotId];
+
+      // Smooth interpolation of moisture, reservoir & cutaway opacity
+      visualMoisture += (pot.moisture - visualMoisture) * 0.08;
+      visualReservoir += (pot.reservoir - visualReservoir) * 0.08;
+      const targetOpacity = cutawayEnabled ? 0.16 : 1.0;
+      visualShellOpacity += (targetOpacity - visualShellOpacity) * 0.1;
+      shellMat.opacity = visualShellOpacity;
+      shellMat.depthWrite = !cutawayEnabled;
+
+      // Update OLED Canvas Texture
+      updateOledTexture(visualMoisture, isWatering, currentLang);
+
+      // Update Sight-Glass Water Column & Internal Reservoir Level
+      const resScale = Math.max(0.04, visualReservoir / 100);
+      sightWaterColumn.scale.y = resScale;
+      sightWaterColumn.position.y = 0.12 + (0.44 * resScale) / 2;
+
+      innerWaterMesh.scale.y = resScale;
+      innerWaterMesh.position.y = 0.04 + ((reservoirHeight - 0.08) * resScale) / 2;
+
+      // Dynamic Soil Moisture Color & Roughness Shift
+      const wetFactor = Math.max(0, Math.min(1, (visualMoisture - 15) / 60));
+      soilMat.color.setRGB(
+        0.34 - wetFactor * 0.18,
+        0.27 - wetFactor * 0.15,
+        0.20 - wetFactor * 0.11
+      );
+      soilMat.roughness = 0.94 - wetFactor * 0.28;
+
+      // Physical Plant Wilting & Recovery Physics
+      const targetDroop = pot.moisture < 28 ? 1.0 : 0.0;
+      visualDroop += (targetDroop - visualDroop) * 0.04;
+
+      // Gentle studio air circulation sway
+      plantAnchor.rotation.z = Math.sin(elapsed * 1.1) * 0.015;
+      plantAnchor.rotation.x = Math.cos(elapsed * 0.85) * 0.012;
+
+      // Basil individual leaf droop & color dulling when dry
+      basilLeafGroups.forEach(item => {
+        item.pivot.rotation.x = item.baseRotX + visualDroop * 0.58;
+        item.leafMat.color.setHSL(0.38, 0.42 - visualDroop * 0.22, 0.29 - visualDroop * 0.05);
+      });
+
+      // Rain streaks fall animation
+      if (isRaining) {
+        rainMeshes.forEach(m => {
+          m.position.y -= dt * 7.5;
+          m.position.x -= dt * 1.3;
+          if (m.position.y < 0.2) {
+            m.position.y = 4.5 + Math.random() * 1.5;
+            m.position.x = (Math.random() - 0.5) * 4.2;
+          }
+        });
+      }
+
+      // Internal irrigation water droplets rising up capillary tube
+      if (isWatering) {
+        irrigationDrops.forEach(d => {
+          d.position.y += dt * 1.65;
+          if (d.position.y > 1.72) d.position.y = 0.2;
+        });
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    // Handle Viewport Resize
+    window.addEventListener('resize', () => {
+      if (!container.clientWidth || !container.clientHeight) return;
+      camera.aspect = container.clientWidth / container.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(container.clientWidth, container.clientHeight);
+    });
+
+    // Boot Sequence
     window.addEventListener('DOMContentLoaded', () => {
-      syncUI();
+      updateSunlight(75);
+      syncAllUI();
+      animate();
     });
   </script>
 </body>
